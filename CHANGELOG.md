@@ -2,6 +2,11 @@
 
 ## Unveröffentlicht
 
+### 1.32.5 · 13.12.2026
+
+- R01 · Override-Quelle beim Start initialisiert. Speichern, Wiederherstellen und erster Override-Zugriff funktionieren ohne Reset. Speicherschlüssel und JSON-Format bleiben gleich.
+- R12/Q01 · LZFW berücksichtigt Taxi Fuel bei berechnetem und manuellem Block. RTOW-Begrenzung und MTOW-Ersatz bleiben unverändert.
+
 ### Dokumentation · 13.12.2026
 
 Arbeitsregeln, Anforderungen, Referenzstand, Berechnungen, OFP-Import, Risikoregister und Entwicklungsplan für die Aviation Toolbox dokumentiert. Keine Änderung der Anwendung oder ihrer Versionsnummer.

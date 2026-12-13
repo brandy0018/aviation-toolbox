@@ -1,8 +1,12 @@
-const { test, expect } = require('@playwright/test');
+const { test: base, expect } = require('@playwright/test');
 
-test.beforeEach(async ({ page }) => {
-  page.on('pageerror', error => expect.soft(error.message, 'JavaScript-Fehler').toBeUndefined());
-  await page.goto('./');
+// Die Fixture gilt auch beim Wechsel der Spec-Datei im selben Worker.
+const test = base.extend({
+  page: async ({ page }, use) => {
+    page.on('pageerror', error => expect.soft(error.message, 'JavaScript-Fehler').toBeUndefined());
+    await page.goto('./');
+    await use(page);
+  },
 });
 
 async function enter(page, values) {

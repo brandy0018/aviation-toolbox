@@ -10,7 +10,7 @@ Bestehende Risiko-IDs niemals wiederverwenden oder nachträglich umdeuten. Neue 
 
 | ID | Ist | Verdacht oder Prüfbedarf |
 |---|---|---|
-| R01 | ovrdAddSource fehlt in der initialen Deklaration. saveState fängt Fehler still ab. | Bei leerem Speicher können Speichern und erster Override-Zugriff scheitern. Erststart vor Reset prüfen. |
+| R01 | **Behoben in 1.32.5** · 1.32.4: ovrdAddSource fehlt in der initialen Deklaration. saveState fängt Fehler still ab. | Bei leerem Speicher können Speichern und erster Override-Zugriff scheitern. Erststart vor Reset prüfen. |
 | R02 | Leere Importfelder erhalten frühere Werte. | Neuer OFP kann Werte eines früheren Fluges enthalten (Q03). |
 | R03 | OCR-Markierung und formale Übernahmekontrolle sind verschieden. | Unplausible Zahlen können trotz Warnung übernommen werden (Q03). |
 | R04 | Doppelplanerkennung verlangt zwei MIN BLOCK in einer Zeile und numerische Treffer pro Feld. | Getrennte Zeilen, NIL neben Zahl oder fehlende Treffer können die Zuordnung verhindern. Bei Gleichstand zeigt die Diagnose fälschlich > an. |
@@ -20,7 +20,7 @@ Bestehende Risiko-IDs niemals wiederverwenden oder nachträglich umdeuten. Neue 
 | R08 | Keine automatisierten Regressionstests im Referenzstand. | Änderungen können etablierte Ergebnisse unbemerkt verändern. |
 | R09 | Import prüft und schreibt zeilenweise. | Fehler in später Zeile kann Teilübernahme ohne Neuberechnung hinterlassen. |
 | R10 | Zahlenparser akzeptiert teils negative Werte, Zahlenpräfixe oder Ersatzwert 0. | Unvollständige Eingaben erzeugen scheinbar vollständige Ergebnisse (Q02). |
-| R12 | **Bestätigter Fehler** · LZFW zieht Block ab, ETOW berücksichtigt Taxi. | Bei RTOW als bindender Grenze Differenz in Höhe des Taxi Fuel (Q01). |
+| R12 | **Behoben in 1.32.5** · 1.32.4: LZFW zieht Block ab, ETOW berücksichtigt Taxi. | Bei RTOW als bindender Grenze Differenz in Höhe des Taxi Fuel (Q01). |
 | R13 | Extra-Zeit und Fuel synchronisieren bei direkter Bearbeitung. | Nach geändertem Trip-Fluss können beide auseinanderlaufen (Q05). |
 | R14 | Overview nutzt teils Normalwerte. Override-WC wird vor Synchronisierung der Additions berechnet. Sperren hängen vom Aktivierungspfad ab. | Nach Moduswechsel, Reload, Reset oder Trip-Änderung Werte und tatsächliche Editierbarkeit vergleichen (Q04). |
 | R17 | HOLD-Zeiten werden teils nur angezeigt gerundet, teils gerundet weiterverwendet. | Moduswechsel kann RF bei gleichen sichtbaren Minuten verändern (Q05). |
@@ -48,7 +48,7 @@ Die IDs bleiben für den Vergleich mit 1.32.4 erhalten. Fachlich entschieden bed
 
 | Entscheidung | Bezug | Verbindliches Ziel |
 |---|---|---|
-| Q01 | R12 | Bestätigten LZFW-Fehler durch Taxi-Ausgleich korrigieren. |
+| Q01 | R12 | Taxi-Ausgleich seit 1.32.5 im Normal- und Override-Modus umgesetzt. |
 | Q02 | R07, R10 | Fehlende Angaben und erlaubte Nullwerte trennen, Abhängigkeiten durchgängig beachten. |
 | Q03 | R02–R05, R09, R21 | Atomare Übernahme ohne automatische Altwerte. NOALTN bleibt geklärt. |
 | Q04 | R06, R14 | Manueller Block führt. Modusreine Übersicht und neue Differenzanzeige. |

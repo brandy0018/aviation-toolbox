@@ -1,5 +1,7 @@
-Fuel Calculator v1.32.4 — Last update: 14.11.2026
+Fuel Calculator v1.32.5 — Last update: 13.12.2026
 
-Neu: OFP-Screenshots direkt aus der Zwischenablage importieren (Button 📋 Einfügen oder Paste-Ereignis). Die vorhandene Bildauswahl bleibt erhalten. Die Clipboard API benötigt HTTPS und Browserfreigabe; iOS-Unterstützung hängt von Safari-Version und Zwischenablageformat ab.
+Neu in 1.32.5 sind die Speicherung ab Erststart und die Berücksichtigung von Taxi Fuel beim LZFW.
+
+Seit 1.32.4: OFP-Screenshots direkt aus der Zwischenablage importieren (Button 📋 Einfügen oder Paste-Ereignis). Die vorhandene Bildauswahl bleibt erhalten. Die Clipboard API benötigt HTTPS und Browserfreigabe; iOS-Unterstützung hängt von Safari-Version und Zwischenablageformat ab.
 
 GitHub Pages: index.html und sw.js ersetzen; ocr/ bleibt unverändert.
