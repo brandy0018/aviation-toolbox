@@ -2,6 +2,11 @@
 
 ## Unveröffentlicht
 
+### 1.32.6 · 13.12.2026
+
+- Q02 · Fehlende Referenzwerte sperren abhängige Ergebnisse und Prüfungen. Unabhängige Werte, zulässige Nullwerte und die MTOW-Ersatzregel bleiben erhalten.
+- Ohne ALTN erfordert Option A eine bewusste Auswahl. Fehlende Override-Komponenten und Extra-Altdaten ohne eindeutige Quelle bei fehlendem Trip-Fluss liefern keine abhängigen Summen.
+
 ### 1.32.5 · 13.12.2026
 
 - R01 · Override-Quelle beim Start initialisiert. Speichern, Wiederherstellen und erster Override-Zugriff funktionieren ohne Reset. Speicherschlüssel und JSON-Format bleiben gleich.

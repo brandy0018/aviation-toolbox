@@ -1,4 +1,6 @@
-Fuel Calculator v1.32.5 — Last update: 13.12.2026
+Fuel Calculator v1.32.6 — Last update: 13.12.2026
+
+Neu in 1.32.6 erscheint «—» bei fehlenden Berechnungsgrundlagen. Explizite 0 kg bei ALTN bleiben gültig.
 
 Neu in 1.32.5 sind die Speicherung ab Erststart und die Berücksichtigung von Taxi Fuel beim LZFW.
 
