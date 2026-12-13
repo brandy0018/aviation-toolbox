@@ -84,7 +84,7 @@ Wirksames RTOW = min(positives RTOW, MTOW), bei fehlendem oder nicht positivem W
 
 RF A und B je 8’133 kg, Extra 563 kg, Total 86’396 kg, WC 1’791 kg, **Block 88’187 kg**. RF bei Start 10’396 kg, ETOW 309’909 kg, LZFW 239’950 kg. ZFW-Reserve 17’728 kg, TOW-Reserve 30’091 kg.
 
-## Verbindliches Soll nach 1.32.4 · Q01 seit 1.32.5 umgesetzt, Q02–Q05 offen
+## Verbindliches Soll nach 1.32.4 · Q01 seit 1.32.5 umgesetzt, Q02 seit 1.32.6 umgesetzt, Q03–Q05 offen
 
 ### Q01 · LZFW im Normal- und Override-Modus
 
@@ -106,6 +106,12 @@ RTOW_effective bleibt auf MTOW begrenzt. Bei fehlendem RTOW gilt MTOW. Die RTOW-
 | Alternate Fuel | Unbekannt lassen. Für die ALTN-Rechnung fehlt ein Eingang. Explizite 0 kg, auch aus NOALTN, sind ein bekannter Wert. |
 
 Fachlich zulässige explizite Nullwerte bleiben gültig. Nicht berechenbare Ergebnisse mit «—» ausgeben. Weder Ersatznullen noch frühere Resultate in Folgewerte, Summen oder Prüfungen einrechnen. Jede unabhängige Rechnung bleibt verfügbar. Ein eingegebener OVRD Block bleibt als Eingabe erhalten, auch wenn der Vergleichsblock nicht berechenbar ist.
+
+Bei fehlendem Trip-Fluss bleibt direkt eingegebenes Extra Fuel in kg verwendbar. Ist nur eine Zeit vorgegeben, fehlen die daraus abzuleitenden kg auch in den Summen. Entsprechend bleiben manuelle OVRD-Fuelwerte unabhängig von der Rückrechnung in Minuten verfügbar. Leere optionale Zuschläge behalten ihr bisheriges Verhalten.
+
+- Ohne ALTN bleibt Option A bei vollständigen eigenen Eingängen verfügbar. Die Automatik benötigt beide Optionen zum Vergleich. Bis dahin bleiben RF und berechneter Block offen. Eine bewusste Auswahl von «OPTION no ALTN» erlaubt die Verwendung von A. Sobald ALTN wieder vorliegt, gilt wieder der automatische Vergleich.
+- Im Override bleiben der manuelle Block und die daraus berechenbaren Massen unabhängig von RF und Additions. RF am Ziel benötigt manuelles RF, RF beim Start und WC benötigen zusätzlich manuelle Additions. Explizite 0 kg sind gültig. Die Umstellung der übrigen OVERVIEW-Quellen bleibt Q04 vorbehalten.
+- Enthalten Altdaten beide Extra-Werte ohne bekannte Quelle, bleiben beide gespeichert. Ohne Trip-Fluss sind sie von der Berechnung ausgeschlossen. Die endgültige Quellenregel folgt mit Q05 A.
 
 ### Q04 · Aktiver Override
 

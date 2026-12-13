@@ -148,3 +148,82 @@ test('SOLL Q01 R12 Taxi mit berechnetem Block und MTOW-Grenze', async ({ page })
     await check(page, { rtowCalc: 351534, lzfw: 232534 });
   }
 });
+
+const complete = { ...trip, minBlock: 70000, finalFuel: 3000, altFuel: 0, taxi: 500, ezfw: 220000 };
+
+test('Q02 Reserve und Trip Fuel einzeln entfernen und wieder einsetzen', async ({ page }) => {
+  await prepare(page, complete);
+  await enter(page, { finalFuel: '' });
+  await check(page, { remA: '—', remaining: '—', overviewTotalFuel: '—', block: '—',
+    overviewBurnoffFuel: 60500, etow: '—', towBalanceValue: '—', check: '' });
+  await enter(page, { finalFuel: 3000, tripFuel: '' });
+  await check(page, { remaining: 3000, overviewBurnoffFuel: '—', overviewGrandFuel: '—',
+    weight: '—', block: '—', lzfw: '—' });
+  await enter(page, { tripFuel: 60000 });
+  await check(page, { block: 63500, etow: 283000 });
+});
+
+test('Q02 Trip Time fehlt bei Extra aus Minuten oder direkten kg', async ({ page }) => {
+  await prepare(page, { ...complete, extraTime: 5 });
+  await enter(page, { tripTime: '' });
+  await check(page, { overviewContTime: '—', overviewExtraFuel: '—', block: '—', blockDepartureRem: '—' });
+  await enter(page, { tripTime: '10:00' });
+  await check(page, { extraFuel: 500, block: 64000 });
+  await enter(page, { extraFuel: 0 });
+  await check(page, { extraTime: 0 });
+  await enter(page, { tripTime: '' });
+  await check(page, { overviewExtraTime: '—', overviewExtraFuel: 0, block: 63500 });
+});
+
+test('Q02 manueller Block bleibt bei fehlendem EZFW oder Taxi erhalten', async ({ page }) => {
+  await manualBlock(page);
+  await enter(page, { ezfw: '' });
+  await check(page, { lzfw: 231000, etow: '—', zfwBalanceValue: '—', towBalanceValue: '—' });
+  await enter(page, { ezfw: 230000, taxi: '' });
+  await check(page, { overviewBlockFuel: 100000, lzfw: '—', etow: '—', towBalanceMark: '' });
+  await enter(page, { taxi: 0 });
+  await check(page, { block: 100000, lzfw: 230000, etow: 330000 });
+});
+
+test('Q02 OVRD mit expliziter Null und fehlender Umrechnungsgrundlage', async ({ page }) => {
+  await prepare(page, complete);
+  await page.click('#overrideBtn');
+  await enter(page, { block: 80000, manualRt: 50, ovrdAddTime: 0 });
+  await check(page, { manualRf: 5000, ovrdCont: 0, blockDepartureRem: 5000, weight: 0 });
+  await enter(page, { finalFuel: '' });
+  await check(page, { manualRf: '', blockSelectedRem: '—', weight: '—', etow: 299500 });
+  await enter(page, { manualRf: 5000, tripTime: '', ovrdCont: 0 });
+  await check(page, { manualRt: '', ovrdAddTime: '', blockDepartureRem: 5000, weight: 0 });
+});
+
+test('Q02 fehlendes ALTN sperrt Automatik bis zur bewussten Auswahl', async ({ page }) => {
+  await prepare(page, complete);
+  await enter(page, { altFuel: '' });
+  await check(page, { remA: 3000, remB: '—', remaining: '—', overviewTotalFuel: '—', block: '—' });
+  await page.click('#noAltnBtn');
+  await check(page, { remaining: 3000, block: 63500 });
+  await enter(page, { altFuel: 4000 });
+  await check(page, { remaining: 7000 });
+});
+
+test('Q02 fehlende OVRD-Komponenten bei vollständigen Normalwerten', async ({ page }) => {
+  await prepare(page, complete);
+  await page.click('#overrideBtn');
+  await enter(page, { block: 80000, ovrdCont: 0 });
+  await check(page, { weight: '—', blockSelectedRem: '—', blockDepartureRem: '—', etow: 299500 });
+  await enter(page, { manualRf: 5000, ovrdCont: '' });
+  await check(page, { weight: '—', blockSelectedRem: 5000, blockDepartureRem: '—', lzfw: 239950 });
+  await enter(page, { ovrdCont: 0 });
+  await check(page, { weight: 0, blockDepartureRem: 5000 });
+});
+
+test('Q02 Extra-Altdaten ohne Quelle bleiben ohne Fluss aus den Summen', async ({ page }) => {
+  await prepare(page, { ...complete, extraTime: 5 });
+  await expect.poll(() => page.evaluate(k => JSON.parse(localStorage.getItem(k))?.values.extraFuel, key)).toBe('500');
+  await page.reload();
+  await page.click('#expandAllBtn');
+  await enter(page, { tripTime: '' });
+  await check(page, { overviewExtraTime: '—', overviewExtraFuel: '—', total: '—', block: '—' });
+  await page.reload();
+  await check(page, { extraTime: 5, extraFuel: 500, block: '—' });
+});

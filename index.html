@@ -735,7 +735,7 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
 .ofp-import-source{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .ofp-import-source input[type=file]{flex:1 1 185px;min-width:0}
 .ofp-import-source button{flex:0 0 auto}
-</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.32.5 · Last update: 13.12.2026</div></div><div class="top-actions">
+</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.32.6 · Last update: 13.12.2026</div></div><div class="top-actions">
   <div class="rel-control">
     <button class="btn rel-btn" type="button" onclick="changeRel(-1)">&lt;</button>
     <input id="relValue" class="rel-input" type="text" value="RLS 1" readonly aria-label="Release">
@@ -858,7 +858,7 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
  <div class="ofp-actions"><button type="button" class="btn" id="ofpClose">Schließen</button></div>
  </div></div>
 <script>
-const $=id=>document.getElementById(id), cleanNum=s=>String(s??'').replace(/[\s'’.,](?=\d{3}(\D|$))/g,'').replace(',', '.'), num=id=>weightInputIds.has(id)?parseWeight($(id).value):parseFloat(cleanNum($(id).value))||0, fmt=x=>Math.round(x).toLocaleString('de-CH'), mins=s=>{if(!s)return 0;let p=s.split(':');return p.length===2?(+p[0]||0)*60+(+p[1]||0):(+s||0)}, hhmm=m=>{m=Math.max(0,Math.round(m));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};let holdBMode='auto', syncing=false, overrideMode=false, calculatedBlock=0, ovrdRfSource=null, ovrdAddSource=null;let savedNoAltnTimes=null;
+const $=id=>document.getElementById(id), cleanNum=s=>String(s??'').replace(/[\s'’.,](?=\d{3}(\D|$))/g,'').replace(',', '.'), num=id=>weightInputIds.has(id)?parseWeight($(id).value):parseFloat(cleanNum($(id).value))||0, fmt=x=>Number.isFinite(x)?Math.round(x).toLocaleString('de-CH'):'—', mins=s=>{if(!s)return 0;let p=s.split(':');return p.length===2?(+p[0]||0)*60+(+p[1]||0):(+s||0)}, hhmm=m=>{m=Math.max(0,Math.round(m));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};let holdBMode='auto', syncing=false, overrideMode=false, calculatedBlock=0, ovrdRfSource=null, ovrdAddSource=null;let savedNoAltnTimes=null;
 // Decimal weights in tonnes; grouped whole weights remain kilograms.
 const weightInputIds=new Set(['minBlock','finalFuel','altFuel','ezfw','rtow','taxi','tripFuel','contFuel','hsFuel','extraFuel','apuFuel','block','manualRf','ovrdCont']);
 function parseWeight(value){
@@ -869,7 +869,7 @@ function parseWeight(value){
   const normalized=raw.replace(/[.,](?=\d{3}(?:\D|$))/g,'').replace(',','.');
   return parseFloat(normalized)||0;
 }
-const APP_VERSION='1.32.5'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
+const APP_VERSION='1.32.6'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
 const persistedInputIds=[
   'minBlock','tripTime','finalFuel','altFuel','ezfw','rtow',
   'gaTime','holdATime','holdBTime',
@@ -900,7 +900,7 @@ function loadState(){
       });
     }
     overrideMode=!!state.overrideMode;
-    holdBMode=state.holdBMode==='manual'?'manual':'auto';
+    holdBMode=['manual','noAltn'].includes(state.holdBMode)?state.holdBMode:'auto';
     ovrdRfSource=state.ovrdRfSource || null;
     ovrdAddSource=state.ovrdAddSource || null;
     return true;
@@ -955,72 +955,201 @@ function validateReferenceLimit(inputId,limit,limitFieldId){
   calc();
 }
 
+// Missing required inputs propagate through arithmetic as NaN. Optional additions
+// retain their existing defaults. Never store a display dash as an input.
+const known=Number.isFinite;
+const required=id=>$(id).value.trim()==='' ? NaN : num(id);
+const rounded=value=>known(value) ? String(Math.round(value)) : '—';
+const show=(id,value)=>$(id).textContent=value;
+function derived(id,value){
+  $(id).value=known(value) ? value : '';
+  $(id).placeholder='—';
+}
+function tripFlow(){
+  const time=mins($('tripTime').value);
+  return time ? required('tripFuel')/time : NaN;
+}
+
+// Only invalidate/restore the counterpart when the flow disappears/returns.
+// A change between two usable rates remains outside Q02.
+let extraSource=null;
+function syncExtra(rate,edited){
+  if(edited) extraSource=$(edited).value.trim() ? edited : null;
+  if(!extraSource){
+    if(edited) derived(edited==='extraTime'?'extraFuel':'extraTime',NaN);
+    return;
+  }
+  const fromTime=extraSource==='extraTime';
+  const target=fromTime?'extraFuel':'extraTime';
+  if(!rate) derived(target,NaN);
+  else if(edited || !$(target).value){
+    const value=required(extraSource);
+    derived(target,Math.round(fromTime ? value*rate : value/rate));
+  }
+}
+function showBalance(key,balance){
+  const row=$(key+'BalanceRow'),mark=$(key+'BalanceMark');
+  const valid=known(balance), ok=balance>=0;
+  const label=key==='zfw' ? 'ZFW' : 'TOW';
+  const status=key==='zfw' ? (ok?'Underload':'OVERLOAD') : (ok?'Underweight':'OVERWEIGHT');
+  show(key+'BalanceValue',fmt(Math.abs(balance)));
+  show(key+'BalanceLabel',valid ? label+' '+status : label);
+  row.classList.toggle('massperf-balance-underload',valid && ok);
+  row.classList.toggle('massperf-balance-overload',valid && !ok);
+  mark.textContent=valid ? (ok?'✓':'✕') : '';
+  mark.className='massperf-balance-check'+(valid ? (ok?' check-ok':' check-bad') : '');
+}
+
+function showMass(block,taxi){
+  const ezfw=required('ezfw'),mtow=351534,rtowInput=num('rtow');
+  const rtowCalc=rtowInput>0?Math.min(rtowInput,mtow):mtow;
+  const lzfw=Math.min(239950,rtowCalc-block+taxi),etow=ezfw+block-taxi;
+  show('ezfwPerf',fmt(ezfw));
+  show('lzfw',fmt(lzfw));
+  show('rtowCalc',fmt(rtowCalc));
+  show('etow',fmt(etow));
+  showBalance('zfw',lzfw-ezfw);
+  showBalance('tow',rtowCalc-etow);
+  $('massPerfCard').classList.toggle('massperf-warning',ezfw>239950||etow>mtow);
+}
+
 function syncOvrdAdditionsFromSource(){
   if(!overrideMode || !ovrdAddSource || syncing)return;
-  const tm=mins($('tripTime').value);
-  const trip=num('tripFuel');
-  const rate=tm?trip/tm:0;
+  const rate=tripFlow();
   syncing=true;
   if(ovrdAddSource==='time'){
-    const t=parseFloat(cleanNum($('ovrdAddTime').value))||0;
-    $('ovrdCont').value=(rate&&t)?Math.round(t*rate):'';
+    const t=required('ovrdAddTime');
+    derived('ovrdCont',rate ? Math.round(t*rate) : NaN);
     if($('ovrdCont').value!=='')formatNumericInput($('ovrdCont'));
   }else if(ovrdAddSource==='fuel'){
-    const fuel=num('ovrdCont');
-    $('ovrdAddTime').value=(rate&&fuel)?String(Math.round((fuel/rate)*10)/10):'';
+    const fuel=required('ovrdCont');
+    derived('ovrdAddTime',rate ? Math.round((fuel/rate)*10)/10 : NaN);
   }
   syncing=false;
 }
 function syncOvrdRtRfFromSource(){
   if(!overrideMode || !ovrdRfSource || syncing)return;
-  const fr=num('finalFuel');
+  const fr=required('finalFuel');
   const rate=fr/30;
   syncing=true;
   if(ovrdRfSource==='time'){
-    const rt=parseFloat(cleanNum($('manualRt').value))||0;
-    $('manualRf').value=(rate&&rt)?fmt(rt*rate):'';
+    const rt=required('manualRt');
+    derived('manualRf',rate ? Math.round(rt*rate) : NaN);
+    if($('manualRf').value)formatNumericInput($('manualRf'));
   }else if(ovrdRfSource==='fuel'){
-    const rf=num('manualRf');
-    $('manualRt').value=(rate&&rf)?String(Math.round((rf/rate)*10)/10):'';
+    const rf=required('manualRf');
+    derived('manualRt',rate ? Math.round((rf/rate)*10)/10 : NaN);
   }
   syncing=false;
 }
-function calc(){$('taxiRead').textContent=fmt(num('taxi'));$('tripFuelRead').textContent=fmt(num('tripFuel'));syncOvrdRtRfFromSource();let f=num('finalFuel'),flow=f/30,ga=num('gaTime'),ha=num('holdATime'),gaF=ga*flow,haF=ha*flow,ra=f+gaF+haF,raT=30+ga+ha,alt=num('altFuel');$('overviewFrFuel').textContent=fmt(f);$('overviewGaTime').textContent=String(ga);$('overviewGaFuel').textContent=fmt(gaF);$('overviewHoldTime').textContent=String(ha);$('overviewHoldFuel').textContent=fmt(haF);$('overviewTotalTime').textContent=String(Math.round(raT));$('overviewTotalFuel').textContent=fmt(ra);$('gaFuel').textContent=fmt(gaF);$('holdAFuel').textContent=fmt(haF);$('remA').textContent=fmt(ra);$('remATime').textContent=Math.round(raT);$('finalCopy').textContent=fmt(f);$('finalCopyA').textContent=fmt(f);$('altFuelCopy').textContent=fmt(alt);let altT=f?(alt/f*30):0;$('altTime').textContent=Math.round(altT);let hbF,hbT;if(holdBMode==='auto'){hbF=Math.max(0,ra-f-alt);hbT=flow?hbF/flow:0;$('holdBFuel').value=hbF?Math.round(hbF):'';$('holdBTime').value=hbT?Math.round(hbT):''}else{hbT=num('holdBTime');hbF=hbT*flow;$('holdBFuel').value=hbF?Math.round(hbF):''}let rb=f+alt+hbF,rbT=30+altT+hbT;
-// ALTN enabled: keep G/A editable and unchanged. Compute no-ALTN HOLD
-// from REMF with ALTN after deducting Final Reserve and the user's G/A.
-if(holdBMode==='manual'){
-  // The HOLD time field shows whole minutes. Use that same rounded time
-  // as the source for HOLD Fuel so switching modes cannot change fuel
-  // while the displayed minutes stay the same.
-  ha=Math.round(flow?Math.max(0,rb-f-gaF)/flow:0);
-  haF=ha*flow;
-  ra=f+gaF+haF;raT=30+ga+ha;
-  $('holdATime').value=String(ha);
-  $('gaFuel').textContent=fmt(gaF);$('holdAFuel').textContent=fmt(haF);
-  $('remA').textContent=fmt(ra);$('remATime').textContent=Math.round(raT);
+function calc(){
+  syncOvrdRtRfFromSource();
+  syncOvrdAdditionsFromSource();
+  const f=required('finalFuel'),flow=f/30,alt=required('altFuel');
+  const ga=num('gaTime'),gaF=ga*flow,altT=f ? alt/f*30 : NaN;
+  const manual=holdBMode==='manual';
+  let ha=num('holdATime'),haF=ha*flow,ra=f+gaF+haF;
+  let hbF,hbT;
+  if(manual){
+    hbT=num('holdBTime');
+    hbF=hbT*flow;
+  }else{
+    hbF=Math.max(0,ra-f-alt);
+    hbT=flow ? hbF/flow : NaN;
+    derived('holdBTime',Math.round(hbT));
+  }
+  derived('holdBFuel',Math.round(hbF));
+  const rb=f+alt+hbF,rbT=30+altT+hbT;
+  if(manual){
+    // Preserve the existing whole-minute HOLD calculation.
+    ha=flow ? Math.round(Math.max(0,rb-f-gaF)/flow) : NaN;
+    haF=ha*flow;
+    ra=f+gaF+haF;
+    derived('holdATime',ha);
+  }
+  const raT=30+ga+ha;
+  show('finalCopy',fmt(f));
+  show('finalCopyA',fmt(f));
+  show('overviewFrFuel',fmt(f));
+  show('gaFuel',fmt(gaF));
+  show('holdAFuel',fmt(haF));
+  show('remA',fmt(ra));
+  show('remATime',rounded(raT));
+  show('altFuelCopy',fmt(alt));
+  show('altTime',rounded(altT));
+  show('remB',fmt(rb));
+  show('remBTime',rounded(rbT));
+  // Without a comparison, only a deliberate selection can supply RF.
+  if(known(alt) && holdBMode==='noAltn') holdBMode='auto';
+  const pending=holdBMode==='auto' && !(known(ra) && known(rb));
+  $('noAltnBtn').checked=!manual && (!known(ra) || known(alt) || holdBMode==='noAltn');
+  const useB=manual||rb>ra;
+  const rem=pending?NaN:useB?rb:ra,remT=pending?NaN:useB?rbT:raT;
+  show('remaining',fmt(rem));
+  show('remainingTime',rounded(remT));
+  show('selectedPath',!known(rem)?'—':useB?'Option with ALTN selected':'Option no ALTN selected');
+  const eqNoAltnMin=f>0?Math.max(0,(rem-f-gaF)/flow):NaN;
+  const eqAltnMin=f>0?Math.max(0,(rem-f-alt)/flow):NaN;
+  show('selectedNoAltn',known(eqNoAltnMin)?'RF = FR + G/A + '+rounded(eqNoAltnMin)+' min':'—');
+  show('selectedAltn',known(eqAltnMin)?'RF = FR + ALTN + '+rounded(eqAltnMin)+' min':'—');
+  $('aCard').classList.toggle('remf-selected',!manual);
+  $('bCard').classList.toggle('remf-selected',manual);
+  $('bCard').classList.toggle('remf-altn-enabled',manual);
+  const otherHold=useB?ha:hbT;
+  show('overviewBraceNote',known(otherHold)?(useB?'G/A + ':'Alternate + ')+rounded(otherHold)+' min':'—');
+  show('overviewGaLabel',useB?'ALTN':'G/A');
+  show('overviewGaTime',rounded(useB?altT:ga));
+  show('overviewGaFuel',fmt(useB?alt:gaF));
+  show('overviewHoldTime',rounded(useB?hbT:ha));
+  show('overviewHoldFuel',fmt(useB?hbF:haF));
+  show('overviewTotalTime',rounded(remT));
+  show('overviewTotalFuel',fmt(rem));
+
+  const trip=required('tripFuel'),taxi=required('taxi'),rate=tripFlow();
+  syncExtra(rate);
+  const cont=num('contFuel'),hs=num('hsFuel'),apu=num('apuFuel');
+  // Preserve both legacy fields without guessing which one was entered.
+  const ambiguousExtra=!rate && !extraSource && $('extraTime').value && $('extraFuel').value;
+  const extra=ambiguousExtra ? NaN : extraSource==='extraTime' ? required('extraFuel') : num('extraFuel');
+  const contTime=rate ? rounded(cont/rate) : '—';
+  const tripTime=$('tripTime').value.trim() || '—';
+  show('taxiRead',fmt(taxi));
+  show('tripFuelRead',fmt(trip));
+  show('tripTimeRead',tripTime);
+  show('overviewBurnoffTime',tripTime);
+  show('overviewBurnoffFuel',fmt(taxi+trip));
+  show('overviewContTime',contTime);
+  show('overviewContFuel',fmt(cont));
+  show('overviewHsTime',rounded(hs/110));
+  show('overviewHsFuel',fmt(hs));
+  show('overviewExtraTime',ambiguousExtra?'—':$('extraTime').value || (rate?'0':'—'));
+  show('overviewExtraFuel',fmt(extra));
+  show('contTimeRead',rate?'≈ '+contTime:'—');
+  show('hsTime','≈ '+rounded(hs/110));
+  const total=rem+taxi+trip+cont+hs+extra;
+  show('total',fmt(total));
+  show('overviewGrandFuel',fmt(total));
+  const mb=required('minBlock'),normalWc=Math.max(0,((total-mb)/1000)*280);
+  show('apuTimeRead',hhmm(apu/4));
+  show('overviewApuTime',String(Math.round((apu/4)*10)/10));
+  show('overviewApuFuel',fmt(apu));
+  calculatedBlock=total+normalWc+apu;
+  const block=overrideMode?required('block'):calculatedBlock;
+  if(!overrideMode) $('block').value=fmt(block);
+  show('overviewBlockFuel',fmt(block));
+  showMass(block,taxi);
+  show('weightDelta',known(total-mb)?'(Δ '+fmt(total-mb)+' kg)':'—');
+  const rf=overrideMode ? required('manualRf') : rem;
+  const additions=overrideMode ? required('ovrdCont') : cont+hs+extra;
+  const activeWc=overrideMode ? Math.max(0,((taxi+trip+rf+additions-mb)/1000)*280) : normalWc;
+  show('weight',fmt(activeWc));
+  show('overviewWeightCorrection',fmt(activeWc));
+  window.remainingFuelAtTakeOff=overrideMode ? rf+additions : rem+cont+hs+extra;
+  show('blockDepartureRem',fmt(window.remainingFuelAtTakeOff));
+  show('blockSelectedRem',fmt(rf));
+  let c=$('check');$('block').classList.remove('block-ok','block-low','block-neutral');if(block>154229){$('block').classList.add('block-low');c.className='status warning';c.textContent='⚠ ABOVE MAX TANK CAPACITY · '+fmt(block-154229)+' kg fuel overload'}else if(!known(mb)||!known(block)){$('block').classList.add('block-neutral');c.className='status';c.textContent=''}else if(block<mb){$('block').classList.add('block-low');c.className='status warning';c.textContent='⚠ BELOW MINIMUM BLOCK · '+fmt(mb-block)+' kg short'}else{$('block').classList.add('block-ok');c.className='status ok';c.textContent='✓ Minimum Block satisfied ('+fmt(block-mb)+' kg above Minimum)'}
+  applyOverrideVisuals();
 }
-$('remB').textContent=fmt(rb);$('remBTime').textContent=Math.round(rbT);let useB=holdBMode==='manual'||rb>ra,rem=useB?rb:ra,remT=useB?rbT:raT;$('remaining').textContent=fmt(rem);$('remainingTime').textContent=Math.round(remT);let selectedLabel=useB?'Option with ALTN selected':'Option no ALTN selected';$('selectedPath').textContent=selectedLabel;let eqNoAltnMin=f>0?Math.max(0,(rem-f-gaF)/(f/30)):0;let eqAltnMin=f>0?Math.max(0,(rem-f-alt)/(f/30)):0;$('selectedNoAltn').textContent='RF = FR + G/A + '+Math.round(eqNoAltnMin)+' min';$('selectedAltn').textContent='RF = FR + ALTN + '+Math.round(eqAltnMin)+' min';$('aCard').classList.toggle('remf-selected',holdBMode!=='manual');$('bCard').classList.toggle('remf-selected',holdBMode==='manual');$('bCard').classList.toggle('remf-altn-enabled',holdBMode==='manual');$('overviewBraceNote').textContent=useB?'G/A + '+String(Math.round(ha))+' min':'Alternate + '+String(Math.round(hbT))+' min';$('overviewGaLabel').textContent=useB?'ALTN':'G/A';$('overviewGaTime').textContent=String(Math.round(useB?altT:ga));$('overviewGaFuel').textContent=fmt(useB?alt:gaF);$('overviewHoldTime').textContent=String(Math.round(useB?hbT:ha));$('overviewHoldFuel').textContent=fmt(useB?hbF:haF);$('overviewTotalTime').textContent=String(Math.round(remT));$('overviewTotalFuel').textContent=fmt(rem);
-let trip=num('tripFuel'),tm=mins($('tripTime').value),cont=num('contFuel'),extra=num('extraFuel'),hs=num('hsFuel');$('tripTimeRead').textContent=$('tripTime').value||'00:00';$('overviewBurnoffTime').textContent=$('tripTime').value||'00:00';$('overviewBurnoffFuel').textContent=fmt(num('taxi')+trip);let tripRate=tm?trip/tm:0;$('overviewContTime').textContent=tripRate&&cont?String(Math.round(cont/tripRate)):'0';$('overviewContFuel').textContent=fmt(cont);$('overviewHsTime').textContent=String(Math.round(hs/110));$('overviewHsFuel').textContent=fmt(hs);$('overviewExtraTime').textContent=$('extraTime').value||'0';$('overviewExtraFuel').textContent=fmt(extra);$('overviewGrandFuel').textContent=fmt(rem+num('taxi')+trip+cont+hs+extra);$('contTimeRead').textContent=tripRate&&cont?'≈ '+Math.round(cont/tripRate):'≈ 0';$('hsTime').textContent='≈ '+String(Math.round(hs/110));let total=rem+num('taxi')+trip+cont+hs+extra;$('total').textContent=fmt(total);let mb=num('minBlock'),normalWc=Math.max(0,((total-mb)/1000)*280);let apu=num('apuFuel');$('apuTimeRead').textContent=apu?hhmm(apu/4):'00:00';$('overviewApuTime').textContent=String(Math.round((apu/4)*10)/10);$('overviewApuFuel').textContent=fmt(apu);calculatedBlock=total+normalWc+apu;let block=overrideMode?num('block'):calculatedBlock;if(!overrideMode)$('block').value=fmt(block);$('overviewBlockFuel').textContent=fmt(block);
-let manualRfEntered=overrideMode && String($('manualRf').value||'').trim()!=='';
-let ovrdAddEntered=overrideMode && String($('ovrdCont').value||'').trim()!=='';
-let ovrdInputsReady=overrideMode && manualRfEntered && ovrdAddEntered;
-let activeWc=normalWc;
-if(ovrdInputsReady){
-  activeWc=Math.max(0,((num('taxi')+trip+num('manualRf')+num('ovrdCont')-mb)/1000)*280);
-}
-$('weight').textContent=fmt(activeWc);$('overviewWeightCorrection').textContent=fmt(activeWc);
-$('weight').classList.toggle('weight-override-strike',overrideMode && !ovrdInputsReady);
-syncOvrdAdditionsFromSource();
-let aboveMin=mb?total-mb:0;$('weightDelta').textContent='(Δ '+fmt(aboveMin)+' kg)';let ezfw=num('ezfw'),mtow=351534,rtowInput=num('rtow'),rtowCalc=rtowInput>0?Math.min(rtowInput,mtow):mtow,lzfw=Math.min(239950,rtowCalc-block+num('taxi')),etow=ezfw+block-num('taxi');$('ezfwPerf').textContent=fmt(ezfw);$('lzfw').textContent=fmt(lzfw);$('rtowCalc').textContent=fmt(rtowCalc);$('etow').textContent=fmt(etow);let zfwBalance=lzfw-ezfw,zfwRow=$('zfwBalanceRow');$('zfwBalanceValue').textContent=fmt(Math.abs(zfwBalance));zfwRow.classList.remove('massperf-balance-underload','massperf-balance-overload');if(zfwBalance>=0){zfwRow.classList.add('massperf-balance-underload');$('zfwBalanceLabel').textContent='ZFW Underload';$('zfwBalanceMark').textContent='✓';$('zfwBalanceMark').className='massperf-balance-check check-ok'}else{zfwRow.classList.add('massperf-balance-overload');$('zfwBalanceLabel').textContent='ZFW OVERLOAD';$('zfwBalanceMark').textContent='✕';$('zfwBalanceMark').className='massperf-balance-check check-bad'}let towBalance=rtowCalc-etow,towRow=$('towBalanceRow');$('towBalanceValue').textContent=fmt(Math.abs(towBalance));towRow.classList.remove('massperf-balance-underload','massperf-balance-overload');if(towBalance>=0){towRow.classList.add('massperf-balance-underload');$('towBalanceLabel').textContent='TOW Underweight';$('towBalanceMark').textContent='✓';$('towBalanceMark').className='massperf-balance-check check-ok'}else{towRow.classList.add('massperf-balance-overload');$('towBalanceLabel').textContent='TOW OVERWEIGHT';$('towBalanceMark').textContent='✕';$('towBalanceMark').className='massperf-balance-check check-bad'}$('massPerfCard').classList.toggle('massperf-warning',ezfw>239950||etow>mtow);let c=$('check');$('block').classList.remove('block-ok','block-low','block-neutral');if(block>154229){$('block').classList.add('block-low');c.className='status warning';c.textContent='⚠ ABOVE MAX TANK CAPACITY · '+fmt(block-154229)+' kg fuel overload'}else if(!mb){$('block').classList.add('block-neutral');c.className='status';c.textContent=''}else if(block<mb){$('block').classList.add('block-low');c.className='status warning';c.textContent='⚠ BELOW MINIMUM BLOCK · '+fmt(mb-block)+' kg short'}else{$('block').classList.add('block-ok');c.className='status ok';c.textContent='✓ Minimum Block satisfied ('+fmt(block-mb)+' kg above Minimum)'}if(overrideMode && manualRfEntered && ovrdAddEntered){
-  window.remainingFuelAtTakeOff=num('manualRf')+num('ovrdCont');
-  $('blockDepartureRem').textContent=fmt(window.remainingFuelAtTakeOff);
-  $('blockSelectedRem').textContent=fmt(num('manualRf'));
-}else{
-  window.remainingFuelAtTakeOff=rem+cont+hs+extra;
-  $('blockSelectedRem').textContent=fmt(rem);
-  $('blockDepartureRem').textContent=fmt(window.remainingFuelAtTakeOff);
-}
-applyOverrideVisuals();}
 
 const overrideInputIds=['gaTime','holdATime','holdBTime','holdBFuel','contFuel','hsFuel','extraTime','extraFuel','apuFuel'];
 
@@ -1034,10 +1163,6 @@ function applyOverrideVisuals(){
   $('block').classList.toggle('override-edit',overrideMode);
   $('block').readOnly=!overrideMode;
   $('manualRfRow').hidden=!overrideMode;$('ovrdContRow').hidden=!overrideMode;
-  const manualRfEnteredForRf=overrideMode && String($('manualRf').value||'').trim()!=='';
-  const ovrdAddEnteredForRf=overrideMode && String($('ovrdCont').value||'').trim()!=='';
-  $('blockSubvalues')?.classList.toggle('override-strike',overrideMode && !(manualRfEnteredForRf && ovrdAddEnteredForRf));
-
   $('overrideBtn').textContent=overrideMode?'OVRD ON':'OVRD OFF';
   $('overrideBtn').classList.toggle('override-on',overrideMode);
 
@@ -1052,7 +1177,8 @@ function setOverrideMode(on){
   overrideMode=on;
 
   if(overrideMode){
-    $('block').value=fmt(calculatedBlock);
+    $('block').value=known(calculatedBlock)?fmt(calculatedBlock):'';
+    $('block').placeholder='—';
     $('manualRf').value='';$('manualRt').value='';ovrdRfSource=null;
     overrideInputIds.forEach(id=>{
       const el=$(id);
@@ -1079,9 +1205,9 @@ function setOverrideMode(on){
 }
 
 function pair(fuelId,timeId,rateFromTrip=false,fixedRate=0){$(fuelId).addEventListener('input',()=>{if(syncing)return;let rate=rateFromTrip?(mins($('tripTime').value)?num('tripFuel')/mins($('tripTime').value):0):fixedRate;syncing=true;$(timeId).value=rate&&num(fuelId)?hhmm(num(fuelId)/rate):'';syncing=false;calc()});$(timeId).addEventListener('input',()=>{if(syncing)return;let rate=rateFromTrip?(mins($('tripTime').value)?num('tripFuel')/mins($('tripTime').value):0):fixedRate;syncing=true;$(fuelId).value=rate&&mins($(timeId).value)?Math.round(mins($(timeId).value)*rate):'';syncing=false;calc()})}
-['minBlock','finalFuel','gaTime','holdATime','altFuel','taxi','tripFuel','tripTime','hsFuel','ezfw','rtow','contFuel','extraFuel','extraTime','apuFuel'].forEach(id=>$(id)?.addEventListener('input',calc));
-['finalFuel','altFuel','taxi','tripFuel','hsFuel','contFuel','extraFuel','apuFuel'].forEach(id=>$(id)?.addEventListener('blur',()=>{formatNumericInput($(id));calc()}));$('minBlock').addEventListener('blur',()=>{if(num('minBlock')>154229){$('minBlock').value=fmt(154229);flashLimit('minBlock');calc()}else{formatNumericInput($('minBlock'));calc()}});$('ezfw').addEventListener('blur',()=>validateReferenceLimit('ezfw',239950,'mzfwLimit'));$('rtow').addEventListener('blur',()=>validateReferenceLimit('rtow',351534,'mtowLimit'));$('tripTime').addEventListener('blur',()=>{let v=formatTripTimeInput($('tripTime').value);$('tripTime').value=v;calc()});$('holdBTime').addEventListener('input',()=>{if(!syncing&&holdBMode==='manual'){calc()}});$('noAltnBtn').onchange=()=>{if(overrideMode){applyHoldBMode();return;}holdBMode='auto';applyHoldBMode();calc();saveState()};$('autoBtn').onchange=()=>{if(overrideMode)return;
-if(holdBMode==='auto'){
+['minBlock','finalFuel','gaTime','holdATime','altFuel','taxi','tripFuel','tripTime','hsFuel','ezfw','rtow','contFuel','apuFuel'].forEach(id=>$(id)?.addEventListener('input',calc));
+['finalFuel','altFuel','taxi','tripFuel','hsFuel','contFuel','extraFuel','apuFuel'].forEach(id=>$(id)?.addEventListener('blur',()=>{formatNumericInput($(id));calc()}));$('minBlock').addEventListener('blur',()=>{if(num('minBlock')>154229){$('minBlock').value=fmt(154229);flashLimit('minBlock');calc()}else{formatNumericInput($('minBlock'));calc()}});$('ezfw').addEventListener('blur',()=>validateReferenceLimit('ezfw',239950,'mzfwLimit'));$('rtow').addEventListener('blur',()=>validateReferenceLimit('rtow',351534,'mtowLimit'));$('tripTime').addEventListener('blur',()=>{let v=formatTripTimeInput($('tripTime').value);$('tripTime').value=v;calc()});$('holdBTime').addEventListener('input',()=>{if(!syncing&&holdBMode==='manual'){calc()}});$('noAltnBtn').onchange=()=>{if(overrideMode){applyHoldBMode();return;}holdBMode=$('noAltnBtn').checked && !known(required('altFuel'))?'noAltn':'auto';applyHoldBMode();calc();saveState()};$('autoBtn').onchange=()=>{if(overrideMode)return;
+if(holdBMode!=='manual'){
   holdBMode='manual';
 }else{
   // Retain the last calculated no-ALTN HOLD value when returning to manual input.
@@ -1121,7 +1247,13 @@ $('manualRf').addEventListener('blur',()=>{
   calc();
 });
 
-$('extraFuel').addEventListener('input',()=>{if(syncing)return;let tm=mins($('tripTime').value),rate=tm?num('tripFuel')/tm:0;syncing=true;$('extraTime').value=rate&&num('extraFuel')?Math.round(num('extraFuel')/rate):'';syncing=false;calc()});$('extraTime').addEventListener('input',()=>{if(syncing)return;let tm=mins($('tripTime').value),rate=tm?num('tripFuel')/tm:0;syncing=true;$('extraFuel').value=rate&&num('extraTime')?Math.round(num('extraTime')*rate):'';syncing=false;calc()});function applyHoldBMode(){let manual=holdBMode==='manual';$('gaTime').readOnly=overrideMode;$('holdATime').readOnly=overrideMode||manual;$('gaTime').classList.remove('computed-input');$('holdATime').classList.toggle('computed-input',manual);$('holdBTime').readOnly=overrideMode?true:!manual;$('holdBFuel').readOnly=true;$('holdBTime').classList.toggle('manual-input',manual&&!overrideMode);$('holdBTime').classList.toggle('computed-input',!manual||overrideMode);$('holdBFuel').classList.add('computed-input');$('autoBtn').checked=manual;$('noAltnBtn').checked=!manual;$('noAltnBtn').disabled=overrideMode;applyOverrideVisuals()}function changeRel(delta){
+for(const id of ['extraFuel','extraTime']){
+  $(id).addEventListener('input',()=>{
+    syncExtra(tripFlow(),id);
+    calc();
+  });
+}
+function applyHoldBMode(){let manual=holdBMode==='manual';$('gaTime').readOnly=overrideMode;$('holdATime').readOnly=overrideMode||manual;$('gaTime').classList.remove('computed-input');$('holdATime').classList.toggle('computed-input',manual);$('holdBTime').readOnly=overrideMode?true:!manual;$('holdBFuel').readOnly=true;$('holdBTime').classList.toggle('manual-input',manual&&!overrideMode);$('holdBTime').classList.toggle('computed-input',!manual||overrideMode);$('holdBFuel').classList.add('computed-input');$('autoBtn').checked=manual;$('noAltnBtn').checked=!manual;$('noAltnBtn').disabled=overrideMode;applyOverrideVisuals()}function changeRel(delta){
   const el=$('relValue');
   const current=Math.max(1,parseInt(String(el.value||'').replace(/\D/g,''),10)||1);
   const next=Math.max(1,current+delta);
@@ -1148,6 +1280,7 @@ function loadTestValues(){
   $('tripFuel').value='75’500';
   $('contFuel').value='1’200';
   $('hsFuel').value='500';
+  extraSource='extraTime';
   $('extraTime').value='5';
 
   /* Extra Fuel is derived from 5 min using the existing Trip Fuel Flow logic. */
@@ -1160,7 +1293,7 @@ function loadTestValues(){
   calc();
   saveState();
 }
-function resetAll(){clearSavedState();overrideMode=false;ovrdRfSource=null;ovrdAddSource=null;document.querySelectorAll('.ref-ocr-new,.ref-ocr-old').forEach(x=>x.classList.remove('ref-ocr-new','ref-ocr-old'));document.querySelectorAll('input:not([type=checkbox])').forEach(x=>x.value='');
+function resetAll(){extraSource=null;clearSavedState();overrideMode=false;ovrdRfSource=null;ovrdAddSource=null;document.querySelectorAll('.ref-ocr-new,.ref-ocr-old').forEach(x=>x.classList.remove('ref-ocr-new','ref-ocr-old'));document.querySelectorAll('input:not([type=checkbox])').forEach(x=>x.value='');
   $('relValue').value='RLS 1';holdBMode='auto';applyHoldBMode();applyOverrideVisuals();calc();
   if(window.setFuelSections)window.setFuelSections(['referenceBody']);
   document.querySelectorAll('input:not([type=checkbox])').forEach(el=>{el.classList.remove('reset-flash');void el.offsetWidth;el.classList.add('reset-flash')});
@@ -1203,8 +1336,10 @@ document.addEventListener('click',event=>{
 
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');
 
-/* Restore only data saved by this exact app version. */
+// With both fields stored, the original Extra source is unknown (Q05).
 loadState();
+if($('extraFuel').value && !$('extraTime').value) extraSource='extraFuel';
+if($('extraTime').value && !$('extraFuel').value) extraSource='extraTime';
 applyHoldBMode();
 applyOverrideVisuals();
 calc();
