@@ -1,0 +1,147 @@
+const { test, expect, prepare, check } = require('./app');
+
+const single = `RLS 3
+EZFW 220000
+TOW 300000
+TOF 80000
+BASIC
+TAXI 500
+TRIP 70000 10:00
+ALTN EDDF 2500
+FINAL RES 3000
+MIN BLOCK 80000
+FUEL COST`;
+
+function parse(page, text) {
+  return page.evaluate(raw => window.OFPParser.parse(raw), text);
+}
+
+test('REG Einzelplan mit ICAO und EZFW-Gegenprobe', async ({ page }) => {
+  expect(await parse(page, single)).toMatchObject({
+    relValue: '3', ezfw: '220000', _ezfwCalculated: 220000, _ezfwConflict: false,
+    taxi: '500', tripFuel: '70000', tripTime: '10:00', altFuel: '2500',
+    finalFuel: '3000', minBlock: '80000',
+  });
+});
+
+test('REG EZFW-Konflikt bleibt erkennbar', async ({ page }) => {
+  expect(await parse(page, single.replace('220000', '221000'))).toMatchObject({
+    ezfw: '220000', _ezfwConflict: true, _ezfwOcr: '221000',
+  });
+});
+
+test('REG R05 NOALTN und NO ALTN ohne Kompensationsaddition', async ({ page }) => {
+  for (const alt of ['NOALTN 1579', 'NO ALTN 2200']) {
+    expect(await parse(page, single.replace('ALTN EDDF 2500', alt))).toMatchObject({
+      altFuel: '0', taxi: '500', tripFuel: '70000', finalFuel: '3000', minBlock: '80000',
+    });
+  }
+});
+
+const dual = `BASIC
+TAXI 500 TAXI 700
+TRIP 70000 10:00 TRIP 74000 10:30
+ALTN EDDF 2500 NOALTN 1579
+FINAL RES 3000 FINAL RES 3200
+MIN BLOCK 80000 MIN BLOCK 85000
+FUEL COST`;
+const left = { taxi: '500', tripFuel: '70000', tripTime: '10:00', altFuel: '2500', finalFuel: '3000' };
+const right = { taxi: '700', tripFuel: '74000', tripTime: '10:30', altFuel: '0', finalFuel: '3200' };
+
+for (const [title, second, chosen] of [
+  ['rechts höher', '85000', right], ['links höher', '79000', left], ['Gleichstand links', '80000', left],
+]) {
+  test('REG Doppelplan ' + title, async ({ page }) => {
+    expect(await parse(page, dual.replace('85000', second))).toMatchObject({
+      ...chosen, minBlock: chosen === right ? '85000' : '80000',
+    });
+  });
+}
+
+test('REG R04 fehlende Reserve nicht aus Fremdspalte ergänzen', async ({ page }) => {
+  expect(await parse(page, dual.replace('FINAL RES 3200', ''))).toMatchObject({
+    taxi: '700', finalFuel: '', minBlock: '85000',
+  });
+});
+
+// Bild ausschliesslich im Browser aus synthetischen Zeilen erzeugen.
+async function upload(page) {
+  await page.click('#ofpOpenBtn');
+  const png = await page.evaluate(text => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 800;
+    canvas.height = 700;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, 800, 700);
+    ctx.fillStyle = 'black';
+    ctx.font = '36px sans-serif';
+    text.split('\n').forEach((line, i) => ctx.fillText(line, 40, 60 + i * 55));
+    return canvas.toDataURL().split(',')[1];
+  }, single);
+  await page.setInputFiles('#ofpFile', {
+    name: 'synthetic.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64'),
+  });
+  await expect(page.locator('#ofpStatus')).toContainText('OCR abgeschlossen', { timeout: 20000 });
+}
+
+const previous = { ezfw: 210000, rtow: 330000, taxi: 700, tripFuel: 65000,
+  tripTime: '09:00', altFuel: 900, finalFuel: 3100, minBlock: 75000 };
+
+async function review(page) {
+  await prepare(page, previous);
+  // Nur die Erkennung ersetzen. Parser, Prüfdialog und Übernahme bleiben echt.
+  await page.evaluate(text => {
+    window.Tesseract = { createWorker: async () => ({
+      recognize: async () => ({ data: { text, confidence: 99 } }),
+      terminate: async () => {},
+    }) };
+  }, single);
+  await upload(page);
+  await check(page, { ...previous, relValue: 'RLS 1' });
+}
+
+test('REG Q03 Abbruch erhält vollständige Referenz', async ({ page }) => {
+  await review(page);
+  await page.click('#ofpClose');
+  await check(page, { ...previous, relValue: 'RLS 1' });
+});
+
+test('REG Q03 bestätigte Übernahme erhält RTOW', async ({ page }) => {
+  await review(page);
+  await page.click('#ofpApply');
+  await expect(page.locator('#ofpModal')).toBeHidden();
+  await check(page, { rtow: 330000, relValue: 'RLS 3', ezfw: 220000, taxi: 500,
+    tripFuel: 70000, tripTime: '10:00', altFuel: 2500, finalFuel: 3000, minBlock: 80000 });
+});
+
+test('SOLL Q03 R09 ungültiges letztes Feld verhindert Teilübernahme', async ({ page }) => {
+  await review(page);
+  await page.fill('[data-id="minBlock"]', 'X');
+  await page.click('#ofpApply');
+  await expect(page.locator('#ofpStatus')).toContainText('Ungültig');
+  await check(page, { ...previous, relValue: 'RLS 1' });
+});
+
+test.describe('Offline', () => {
+  test.use({ serviceWorkers: 'allow' });
+  test('REG Neustart im neuen Tab und erste echte lokale OCR', async ({ page, context, baseURL }) => {
+    test.setTimeout(60000);
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+      if (!navigator.serviceWorker.controller)
+        await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+    });
+    await context.setOffline(true);
+    const offline = await context.newPage();
+    offline.on('pageerror', error => expect.soft(error.message).toBeUndefined());
+    await page.close();
+    const response = await offline.goto(baseURL);
+    expect(response.fromServiceWorker()).toBe(true);
+    await prepare(offline, { finalFuel: 3000, altFuel: 0, gaTime: 5 });
+    await check(offline, { remaining: 3500 });
+    await upload(offline);
+    await expect(offline.locator('[data-id="minBlock"]')).toHaveValue('80.000');
+    await expect(offline.locator('[data-id="taxi"]')).toHaveValue('500');
+  });
+});
