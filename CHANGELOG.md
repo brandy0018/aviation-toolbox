@@ -1,0 +1,19 @@
+# Änderungsprotokoll
+
+## Unveröffentlicht
+
+### Dokumentation · 13.12.2026
+
+Arbeitsregeln, Anforderungen, Referenzstand, Berechnungen, OFP-Import, Risikoregister und Entwicklungsplan für die Aviation Toolbox dokumentiert. Keine Änderung der Anwendung oder ihrer Versionsnummer.
+
+Q01–Q05 als fachlich entschieden erfasst. LZFW-Fehler R12, Regeln für fehlende Eingaben, atomaren OFP-Import, Override einschliesslich neuer Differenzanzeige sowie Synchronisierung und Rundung dokumentiert. Spätere Regressionen spezifiziert. Keine dieser Änderungen ist implementiert.
+
+Redaktionelle Überarbeitung QA-01 bis QA-09. Testpflichten, Baseline-Schutz und Pflege der Risiko-IDs festgehalten. Referenzverhalten bei Nullwerten, APU-Zeiten und Doppelplänen präzisiert. Geltungsbereich von Q05, offene Zusammensetzung des OVRD-Vergleichsblocks und Umgang mit Testdaten klargestellt. Q01–Q05 bleiben fachlich unverändert.
+
+## [1.32.4](https://github.com/brandy0018/fuel-calculator/commit/5d83f830d4b7098aba4babdd3d81aef04418f077) · 14.11.2026
+
+### Hinzugefügt
+
+OFP-Screenshots über „Einfügen“ oder ein Paste-Ereignis importieren. Bildauswahl bleibt verfügbar. Direktes Lesen der Zwischenablage erfordert HTTPS und Browserfreigabe. Auf iOS hängen die Möglichkeiten von Safari-Version und Bildformat ab.
+
+Historischer Eintrag aus dem README des [Referenzstands](docs/BASELINE-v1.32.4.md) rekonstruiert. Frühere Versionen sind hier nicht aufgearbeitet.
