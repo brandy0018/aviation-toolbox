@@ -84,9 +84,9 @@ Wirksames RTOW = min(positives RTOW, MTOW), bei fehlendem oder nicht positivem W
 
 RF A und B je 8’133 kg, Extra 563 kg, Total 86’396 kg, WC 1’791 kg, **Block 88’187 kg**. RF bei Start 10’396 kg, ETOW 309’909 kg, LZFW 239’950 kg. ZFW-Reserve 17’728 kg, TOW-Reserve 30’091 kg.
 
-## Verbindliches Soll nach 1.32.4 · fachlich entschieden, nicht implementiert
+## Verbindliches Soll nach 1.32.4 · Q01 seit 1.32.5 umgesetzt, Q02–Q05 offen
 
-### Q01 · LZFW korrigieren
+### Q01 · LZFW im Normal- und Override-Modus
 
 **LZFW = min(MZFW, RTOW_effective − BlockFuel + TaxiFuel)**
 

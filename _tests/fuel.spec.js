@@ -138,3 +138,13 @@ test('REG R01 erster Override-Zugriff ohne Reset', async ({ page }) => {
   await page.click('#overrideBtn');
   await expect(page.locator('#block')).toBeEditable();
 });
+
+test('SOLL Q01 R12 Taxi mit berechnetem Block und MTOW-Grenze', async ({ page }) => {
+  await prepare(page, { ...trip, tripFuel: 116000, finalFuel: 3000, altFuel: 0,
+    taxi: 1000, minBlock: 120000, rtow: 330000, ezfw: 211000 });
+  await check(page, { block: 120000, lzfw: 211000, etow: 330000 });
+  for (const rtow of [360000, '']) {
+    await enter(page, { rtow });
+    await check(page, { rtowCalc: 351534, lzfw: 232534 });
+  }
+});

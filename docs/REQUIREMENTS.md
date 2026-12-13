@@ -40,9 +40,9 @@ Der Projektinhaber hat die folgenden Vorgaben bestätigt. Die IDs dienen der Zuo
 
 [Ist-Verhalten des Imports](OFP-OCR.md) und [offene Umsetzungsdetails](KNOWN-ISSUES.md) getrennt nachführen.
 
-## Q01–Q05 · Fachlich entschieden, noch nicht umgesetzt
+## Q01–Q05 · Fachlich entschieden
 
-- **Q01 · Bestätigter Fehler R12.** LZFW = min(MZFW, RTOW_effective − BlockFuel + TaxiFuel). MTOW-Begrenzung und ETOW bleiben erhalten.
+- **Q01 · R12 behoben in 1.32.5.** LZFW = min(MZFW, RTOW_effective − BlockFuel + TaxiFuel). MTOW-Begrenzung und ETOW bleiben erhalten.
 - **Q02 · Soll.** Fehlend, explizit null und berechenbar unterscheiden. Abhängigkeiten bis zum Endergebnis berücksichtigen, fehlende Ergebnisse mit «—» darstellen. Die [Abhängigkeitsregeln](CALCULATIONS.md) sind verbindlich.
 - **Q03 · Soll.** [Atomarer OCR-Import](OFP-OCR.md) mit bewusster Altwertübernahme, Prüfung und Bestätigung. RTOW bleibt unangetastet.
 - **Q04 · Soll.** Manueller Block und manuelle Komponenten führen im OVRD-Modus. Nur aktive Werte anzeigen. **Neue Funktion** ist die reine Differenzanzeige OVRD Block − Calculated Block ohne Rückwirkung.
