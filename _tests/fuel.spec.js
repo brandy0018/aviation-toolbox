@@ -1,4 +1,4 @@
-const { test, expect, enter, prepare, check, key } = require('./app');
+const { openSections, test, expect, enter, prepare, check, key } = require('./app');
 
 const trip = { tripFuel: 60000, tripTime: '10:00' };
 const hold = { finalFuel: 3050, altFuel: 1850, gaTime: 20, holdATime: 30 };
@@ -99,7 +99,7 @@ test('SOLL Q05 B R17 Wechsel ohne Rundungsverlust', async ({ page }) => {
 });
 
 test('REG R01 Erststart ohne Reset speichert Eingaben', async ({ page }) => {
-  await page.click('#expandAllBtn');
+  await openSections(page);
   await enter(page, { taxi: 500 });
   await expect.poll(() => page.evaluate(k => localStorage.getItem(k), key)).not.toBeNull();
   await page.reload();
@@ -129,14 +129,14 @@ test('SOLL Q05 A Extra-Zeit führt auch nach Reload', async ({ page }) => {
   await prepare(page, { ...trip, extraTime: 5 });
   await expect.poll(() => page.evaluate(k => JSON.parse(localStorage.getItem(k))?.values.extraTime, key)).toBe('5');
   await page.reload();
-  await page.click('#expandAllBtn');
+  await openSections(page);
   await check(page, { extraTime: 5, extraFuel: 500 });
   await enter(page, { tripFuel: 72000 });
   await check(page, { extraTime: 5, extraFuel: 600 });
 });
 
 test('REG R01 erster Override-Zugriff ohne Reset', async ({ page }) => {
-  await page.click('#expandAllBtn');
+  await openSections(page);
   await page.click('#overrideBtn');
   await expect(page.locator('#block')).toBeEditable();
 });
@@ -230,7 +230,7 @@ test('Q02 Extra-Altdaten ohne Quelle bleiben ohne Fluss aus den Summen', async (
     localStorage.setItem(k, JSON.stringify(state));
   }, key);
   await page.reload();
-  await page.click('#expandAllBtn');
+  await openSections(page);
   await enter(page, { tripTime: '' });
   await check(page, { overviewExtraTime: '—', overviewExtraFuel: '—', total: '—', block: '—' });
   await page.reload();
@@ -242,7 +242,7 @@ test('Q05 A Altbestand bleibt nach Flusswechsel bis zur manuellen Wahl gesperrt'
     tripFuel: '60000', tripTime: '10:00', extraTime: '5', extraFuel: '500',
   } })), key);
   await page.reload();
-  await page.click('#expandAllBtn');
+  await openSections(page);
   await check(page, { overviewExtraFuel: 500 });
   await enter(page, { tripFuel: 72000 });
   await check(page, { extraTime: 5, extraFuel: 500, overviewExtraFuel: '—' });
@@ -250,7 +250,7 @@ test('Q05 A Altbestand bleibt nach Flusswechsel bis zur manuellen Wahl gesperrt'
   await check(page, { overviewExtraFuel: '—' });
   await enter(page, { extraFuel: 600 });
   await page.reload();
-  await page.click('#expandAllBtn');
+  await openSections(page);
   await enter(page, { tripFuel: 72000 });
   await check(page, { extraTime: 5, extraFuel: 600, overviewExtraFuel: 600 });
 });
@@ -260,12 +260,12 @@ test('Q05 A beide OVRD-Paare behalten die Führung nach Reload', async ({ page }
   await page.click('#overrideBtn');
   await enter(page, { ovrdAddTime: 5, manualRt: 50 });
   await page.reload();
-  await page.click('#expandAllBtn');
+  await openSections(page);
   await enter(page, { tripFuel: 72000, finalFuel: 3600 });
   await check(page, { ovrdCont: 600, manualRf: 6000, blockDepartureRem: 6600 });
   await enter(page, { ovrdCont: 600, manualRf: 6000 });
   await page.reload();
-  await page.click('#expandAllBtn');
+  await openSections(page);
   await enter(page, { tripFuel: 60000, finalFuel: 3000 });
   await check(page, { ovrdAddTime: 6, manualRt: 60, blockDepartureRem: 6600 });
 });
@@ -275,14 +275,14 @@ test('Q05 B exaktes HOLD nach Reload bis zur manuellen Eingabe', async ({ page }
   await page.click('#autoBtn');
   await check(page, { holdBTime: 32, remaining: 8133 });
   await page.reload();
-  await page.click('#expandAllBtn');
+  await openSections(page);
   await check(page, { holdBTime: 32, remaining: 8133 });
   await enter(page, { holdBTime: 32 });
   await check(page, { remaining: 8153 });
   await page.click('#noAltnBtn');
   await page.reload();
   await check(page, { holdATime: 30, remaining: 8153 });
-  await page.click('#expandAllBtn');
+  await openSections(page);
   await enter(page, { holdATime: '30.2' });
   await check(page, { holdATime: 30, remaining: 8154 });
   await page.click('#autoBtn');
@@ -303,7 +303,7 @@ test('Q04 aktive Komponenten, APU nach WC und Briefing auch nach Reload', async 
   await expect(page.locator('#overviewBlockDelta')).toBeVisible();
   await expect(page.locator('#overviewRemfBrace')).toBeHidden();
   await expect(page.locator('#overviewContFuel')).toBeHidden();
-  await page.click('#expandAllBtn');
+  await openSections(page);
   for (const id of ['apuFuel', 'contFuel', 'extraTime', 'holdATime'])
     await expect(page.locator('#'+id)).not.toBeEditable();
   await page.click('#overrideBtn');
@@ -389,4 +389,21 @@ test('Reset bestätigt offene und geschlossene REFERENCE jeweils mit einem Licht
     await expect(card).toHaveCSS('animation-iteration-count', '1');
     await expect(card).toHaveCSS('animation-name', 'none');
   }
+});
+
+test('Kopfzeile hat gleich hohe Bedienelemente ohne Sammelschalter', async ({ page }) => {
+  await expect(page.locator('#expandAllBtn')).toHaveCount(0);
+  for (const width of [320, 375, 768]) {
+    await page.setViewportSize({ width, height: 800 });
+    const controls = await page.locator('.top-actions button, #relValue').evaluateAll(
+      elements => elements.map(el => el.getBoundingClientRect()));
+    expect(controls).toHaveLength(6);
+    for (const control of controls) {
+      expect(control.height).toBe(controls[0].height);
+      expect(control.right).toBeLessThanOrEqual(width);
+    }
+  }
+  await page.click('#briefingBtn');
+  await expect(page.locator('#overviewBody')).toBeVisible();
+  await expect(page.locator('#massPerfBody')).toBeVisible();
 });

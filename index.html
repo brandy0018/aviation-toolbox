@@ -578,6 +578,14 @@
   }
 }
 .top-actions{display:flex;gap:8px;align-items:center}
+.top{flex-wrap:wrap;gap:10px}
+.top-actions .btn,.top-actions .rel-input{height:36px}
+.top-actions .btn{white-space:nowrap;padding-block:0}
+@media(max-width:410px){
+  .top-actions{gap:4px;flex-wrap:wrap}
+  .top-actions .btn{padding-inline:5px;font-size:13px}
+  .top-actions .rel-control{gap:2px}
+}
 
 .ovrd-add-input{
   background:#fff0a8 !important;
@@ -803,14 +811,13 @@
   #remfGroupBody .remf-option-heading{font-size:13px}
   #remfGroupBody .fuelrow label{font-size:12px}
 }
-</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.35.1 · Last update: 14.12.2026</div></div><div class="top-actions">
+</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.35.2 · Last update: 14.12.2026</div></div><div class="top-actions">
   <div class="rel-control">
     <button class="btn rel-btn" type="button" onclick="changeRel(-1)">&lt;</button>
     <input id="relValue" class="rel-input" type="text" value="RLS 1" readonly aria-label="Release">
     <button class="btn rel-btn" type="button" onclick="changeRel(1)">&gt;</button>
   </div>
   <button class="btn" type="button" id="ofpOpenBtn" aria-label="OFP importieren" title="OFP importieren">📷 OFP</button>
-  <button class="btn" type="button" id="expandAllBtn" aria-label="Alle Fenster einklappen">Collapse All</button>
   <button class="btn" type="button" id="briefingBtn">Briefing</button>
   <button class="btn" type="button" onclick="resetAll()">Reset</button>
 </div></div>
@@ -952,7 +959,7 @@ function parseWeight(value){
   const normalized=raw.replace(/[.,](?=\d{3}(?:\D|$))/g,'').replace(',','.');
   return parseFloat(normalized)||0;
 }
-const APP_VERSION='1.35.1'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
+const APP_VERSION='1.35.2'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
 const persistedInputIds=[
   'minBlock','tripTime','finalFuel','altFuel','ezfw','rtow',
   'gaTime','holdATime','holdBTime',
@@ -1487,18 +1494,12 @@ document.addEventListener('click',e=>{
     ['overviewCollapseBtn','overviewBody','OVERVIEW'],
     ['massPerfCollapseBtn','massPerfBody','MASS & PERFORMANCE']
   ];
-  const allBtn=document.getElementById('expandAllBtn');
   function setExpanded(buttonId,bodyId,title,expanded){
     const btn=document.getElementById(buttonId),body=document.getElementById(bodyId);
     if(!btn||!body)return;
     body.hidden=!expanded;
     btn.setAttribute('aria-expanded',String(expanded));
     btn.setAttribute('aria-label',title+(expanded?' einklappen':' ausklappen'));
-  }
-  function syncAllButton(){
-    const allExpanded=sections.every(([id])=>document.getElementById(id)?.getAttribute('aria-expanded')==='true');
-    allBtn.textContent=allExpanded?'Collapse All':'Expand All';
-    allBtn.setAttribute('aria-label',allExpanded?'Alle Fenster einklappen':'Alle Fenster ausklappen');
   }
   function makeCollapsible(buttonId, bodyId, title){
     const btn=document.getElementById(buttonId);
@@ -1507,18 +1508,11 @@ document.addEventListener('click',e=>{
     btn.addEventListener('click',function(){
       const expanded=btn.getAttribute('aria-expanded')==='true';
       setExpanded(buttonId,bodyId,title,!expanded);
-      syncAllButton();
     });
   }
   sections.forEach(([buttonId,bodyId,title])=>makeCollapsible(buttonId,bodyId,title));
-  allBtn.addEventListener('click',()=>{
-    const allExpanded=sections.every(([id])=>document.getElementById(id)?.getAttribute('aria-expanded')==='true');
-    sections.forEach(([buttonId,bodyId,title])=>setExpanded(buttonId,bodyId,title,!allExpanded));
-    syncAllButton();
-  });
   window.setFuelSections=(openBodies)=>{
     sections.forEach(([buttonId,bodyId,title])=>setExpanded(buttonId,bodyId,title,openBodies.includes(bodyId)));
-    syncAllButton();
   };
   document.getElementById('briefingBtn').addEventListener('click',()=>{
     window.setFuelSections(['overviewBody','massPerfBody']);
@@ -1526,7 +1520,6 @@ document.addEventListener('click',e=>{
   });
   // Start with every main section collapsed; individual controls remain independent.
   sections.forEach(([buttonId,bodyId,title])=>setExpanded(buttonId,bodyId,title,false));
-  syncAllButton();
 })();
 </script>
 <script>

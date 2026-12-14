@@ -17,10 +17,14 @@ async function enter(page, values) {
   }
 }
 
+async function openSections(page) {
+  await page.locator('.remf-collapse-btn[aria-expanded="false"]').evaluateAll(buttons => buttons.forEach(button => button.click()));
+}
+
 async function prepare(page, values = {}) {
   // Reset initialisiert in 1.32.4 ovrdAddSource. Erststart separat ohne Reset prüfen.
   await page.getByRole('button', { name: 'Reset', exact: true }).click();
-  await page.click('#expandAllBtn');
+  await openSections(page);
   await enter(page, values);
 }
 
@@ -32,4 +36,4 @@ async function check(page, expected) {
 }
 
 const key = 'fuelcalc-state-v1.31.5';
-module.exports = { test, expect, enter, prepare, check, key };
+module.exports = { openSections, test, expect, enter, prepare, check, key };
