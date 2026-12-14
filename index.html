@@ -761,7 +761,7 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
 .ofp-import-source{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .ofp-import-source input[type=file]{flex:1 1 185px;min-width:0}
 .ofp-import-source button{flex:0 0 auto}
-</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.33.5 · Last update: 14.12.2026</div></div><div class="top-actions">
+</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.34.0 · Last update: 14.12.2026</div></div><div class="top-actions">
   <div class="rel-control">
     <button class="btn rel-btn" type="button" onclick="changeRel(-1)">&lt;</button>
     <input id="relValue" class="rel-input" type="text" value="RLS 1" readonly aria-label="Release">
@@ -804,6 +804,7 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
 <div class="card" id="blockCard"><div class="block-title-row"><h2>BLOCK</h2><button class="btn override-btn" id="overrideBtn" type="button">OVRD OFF</button><button type="button" class="remf-collapse-btn" id="blockCollapseBtn" aria-expanded="true" aria-controls="blockBody" aria-label="BLOCK einklappen"><span class="remf-chevron" aria-hidden="true">⌄</span></button></div><div id="blockBody" class="section-collapse-body">
 <div class="fuelrow single"><div class="weight-line"><label>Weight Correction</label><span class="weight-delta" id="weightDelta">(Δ 0)</span></div><div></div><span></span><div class="calc" id="weight">0</div><span class="unit">kg</span></div>
 <div class="fuelrow"><label>APU</label><div class="info-time" id="apuTimeRead">00:00</div><span class="unit">hh:mm</span><input id="apuFuel" inputmode="decimal" placeholder="0"><span class="unit">kg</span></div>
+<div class="fuelrow"><label for="deIceFuel">DeIce</label><span></span><span></span><input id="deIceFuel" inputmode="decimal" placeholder="0"><span class="unit">kg</span></div>
 <div class="fuelrow sum block-fuel-row"><label id="blockLabel">Block Fuel</label><span></span><span></span><input class="calc big block-fuel-value block-neutral block-fuel-input" id="block" inputmode="decimal" value="0" readonly><span class="unit">kg</span></div>
 <div class="block-comparison ovrd-only">
   <div><span>Calculated Block</span><span><strong id="calculatedBlockFuel">—</strong> kg</span></div>
@@ -847,6 +848,7 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
 <div class="overview-divider" aria-hidden="true"></div>
 <div class="overview-row"><span>Weight Correction</span><span></span><span></span><span id="overviewWeightCorrection">0</span><span class="overview-unit">kg</span></div>
 <div class="overview-row"><span>APU</span><span id="overviewApuTime">0</span><span class="overview-unit">min</span><span id="overviewApuFuel">0</span><span class="overview-unit">kg</span></div>
+<div class="overview-row"><span>DeIce</span><span></span><span></span><span id="overviewDeIceFuel">0</span><span class="overview-unit">kg</span></div>
 <div class="overview-divider" aria-hidden="true"></div>
 <div class="overview-row ovrd-only"><span>Calculated Block</span><span></span><span></span><span id="overviewCalculatedBlock">—</span><span class="overview-unit">kg</span></div>
 <div class="overview-row ovrd-only"><span>Δ Block</span><span></span><span></span><span id="overviewBlockDelta">—</span><span class="overview-unit">kg</span></div>
@@ -896,7 +898,7 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
 <script>
 const $=id=>document.getElementById(id), cleanNum=s=>String(s??'').replace(/[\s'’.,](?=\d{3}(\D|$))/g,'').replace(',', '.'), num=id=>weightInputIds.has(id)?parseWeight($(id).value):parseFloat(cleanNum($(id).value))||0, fmt=x=>Number.isFinite(x)?Math.round(x).toLocaleString('de-CH'):'—', mins=s=>{if(!s)return 0;let p=s.split(':');return p.length===2?(+p[0]||0)*60+(+p[1]||0):(+s||0)}, hhmm=m=>{m=Math.max(0,Math.round(m));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};let holdBMode='auto', syncing=false, overrideMode=false, calculatedBlock=0, ovrdRfSource=null, ovrdAddSource=null;let savedNoAltnTimes=null;
 // Decimal weights in tonnes; grouped whole weights remain kilograms.
-const weightInputIds=new Set(['minBlock','finalFuel','altFuel','ezfw','rtow','taxi','tripFuel','contFuel','hsFuel','extraFuel','apuFuel','block','manualRf','ovrdCont']);
+const weightInputIds=new Set(['minBlock','finalFuel','altFuel','ezfw','rtow','taxi','tripFuel','contFuel','hsFuel','extraFuel','apuFuel','deIceFuel','block','manualRf','ovrdCont']);
 function parseWeight(value){
   const raw=String(value??'').trim().replace(/[\s'’]/g,'');
   if(!raw)return 0;
@@ -905,11 +907,11 @@ function parseWeight(value){
   const normalized=raw.replace(/[.,](?=\d{3}(?:\D|$))/g,'').replace(',','.');
   return parseFloat(normalized)||0;
 }
-const APP_VERSION='1.33.5'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
+const APP_VERSION='1.34.0'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
 const persistedInputIds=[
   'minBlock','tripTime','finalFuel','altFuel','ezfw','rtow',
   'gaTime','holdATime','holdBTime',
-  'taxi','tripFuel','contFuel','hsFuel','extraTime','extraFuel','apuFuel',
+  'taxi','tripFuel','contFuel','hsFuel','extraTime','extraFuel','apuFuel','deIceFuel',
   'block','manualRt','manualRf','ovrdAddTime','ovrdCont','relValue'
 ];
 
@@ -1163,7 +1165,7 @@ function calc(){
 
   const trip=required('tripFuel'),taxi=required('taxi'),rate=tripFlow();
   syncExtra(rate);
-  const cont=num('contFuel'),hs=num('hsFuel'),apu=num('apuFuel');
+  const cont=num('contFuel'),hs=num('hsFuel'),apu=num('apuFuel'),deIce=num('deIceFuel');
   // Preserve both legacy fields without guessing which one was entered.
   const ambiguousExtra=legacyBlocked('extraFuel',extraSource,rate);
   const extra=ambiguousExtra ? NaN : extraSource==='time' ? required('extraFuel') : num('extraFuel');
@@ -1189,7 +1191,7 @@ function calc(){
   const additions=addBlocked ? NaN : required('ovrdCont');
   const total=overrideMode ? taxi+trip+rf+additions : rem+taxi+trip+cont+hs+extra;
   const mb=required('minBlock'),activeWc=Math.max(0,((total-mb)/1000)*280);
-  calculatedBlock=total+activeWc+apu;
+  calculatedBlock=total+activeWc+apu+deIce;
   const block=overrideMode?required('block'):calculatedBlock;
   if(!overrideMode) $('block').value=fmt(block);
 
@@ -1205,6 +1207,7 @@ function calc(){
   show('apuTimeRead',hhmm(apu/4));
   show('overviewApuTime',String(Math.round((apu/4)*10)/10));
   show('overviewApuFuel',fmt(apu));
+  show('overviewDeIceFuel',fmt(deIce));
   show('overviewBlockFuel',fmt(block));
   $('overviewBlockFuel').classList.toggle('has-value',known(block));
   showMass(block,taxi);
@@ -1229,7 +1232,7 @@ function calc(){
   applyOverrideVisuals();
 }
 
-const overrideInputIds=['gaTime','holdATime','holdBTime','holdBFuel','contFuel','hsFuel','extraTime','extraFuel','apuFuel'];
+const overrideInputIds=['gaTime','holdATime','holdBTime','holdBFuel','contFuel','hsFuel','extraTime','extraFuel','apuFuel','deIceFuel'];
 
 function applyOverrideVisuals(){
   $('overviewCard').closest('.wrap').classList.toggle('ovrd-active',overrideMode);
@@ -1279,8 +1282,8 @@ for(const id of ['holdATime','holdBTime']){
     if($(id).value.trim() && known(holdMinutes[id]))$(id).value=rounded(holdMinutes[id]);
   });
 }
-['minBlock','finalFuel','gaTime','altFuel','taxi','tripFuel','tripTime','hsFuel','ezfw','rtow','contFuel','apuFuel'].forEach(id=>$(id)?.addEventListener('input',calc));
-['finalFuel','altFuel','taxi','tripFuel','hsFuel','contFuel','extraFuel','apuFuel'].forEach(id=>$(id)?.addEventListener('blur',()=>{formatNumericInput($(id));calc()}));$('minBlock').addEventListener('blur',()=>{if(num('minBlock')>154229){$('minBlock').value=fmt(154229);flashLimit('minBlock');calc()}else{formatNumericInput($('minBlock'));calc()}});$('ezfw').addEventListener('blur',()=>validateReferenceLimit('ezfw',239950,'mzfwLimit'));$('rtow').addEventListener('blur',()=>validateReferenceLimit('rtow',351534,'mtowLimit'));$('tripTime').addEventListener('blur',()=>{let v=formatTripTimeInput($('tripTime').value);$('tripTime').value=v;calc()});$('noAltnBtn').onchange=()=>{if(overrideMode){applyHoldBMode();return;}holdBMode=$('noAltnBtn').checked && !known(required('altFuel'))?'noAltn':'auto';applyHoldBMode();calc();saveState()};$('autoBtn').onchange=()=>{if(overrideMode)return;
+['minBlock','finalFuel','gaTime','altFuel','taxi','tripFuel','tripTime','hsFuel','ezfw','rtow','contFuel','apuFuel','deIceFuel'].forEach(id=>$(id)?.addEventListener('input',calc));
+['finalFuel','altFuel','taxi','tripFuel','hsFuel','contFuel','extraFuel','apuFuel','deIceFuel'].forEach(id=>$(id)?.addEventListener('blur',()=>{formatNumericInput($(id));calc()}));$('minBlock').addEventListener('blur',()=>{if(num('minBlock')>154229){$('minBlock').value=fmt(154229);flashLimit('minBlock');calc()}else{formatNumericInput($('minBlock'));calc()}});$('ezfw').addEventListener('blur',()=>validateReferenceLimit('ezfw',239950,'mzfwLimit'));$('rtow').addEventListener('blur',()=>validateReferenceLimit('rtow',351534,'mtowLimit'));$('tripTime').addEventListener('blur',()=>{let v=formatTripTimeInput($('tripTime').value);$('tripTime').value=v;calc()});$('noAltnBtn').onchange=()=>{if(overrideMode){applyHoldBMode();return;}holdBMode=$('noAltnBtn').checked && !known(required('altFuel'))?'noAltn':'auto';applyHoldBMode();calc();saveState()};$('autoBtn').onchange=()=>{if(overrideMode)return;
 if(holdBMode!=='manual'){
   holdBMode='manual';
 }else{

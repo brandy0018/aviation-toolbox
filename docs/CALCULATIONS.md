@@ -121,7 +121,7 @@ Seit 1.32.9 zeigen OVERVIEW und Briefing bei aktivem Override Remaining Fuel und
 
 - Total = Taxi + Trip Fuel + OVRD RF + OVRD Additions.
 - WC = max(0, (Total − MIN BLOCK) × 0,28).
-- Calculated Block = Total + WC + APU Fuel. Die bisherige APU-Eingabe bleibt gesperrt, leer gilt als 0 kg.
+- Calculated Block = Total + WC + APU Fuel + DeIce. APU und DeIce bleiben gesperrt, leer gilt jeweils als 0 kg.
 - Δ Block = OVRD Block − Calculated Block in angezeigten ganzen kg. BLOCK und OVERVIEW zeigen positive Werte mit Plus und Null neutral, negative Werte mit Minus in Orange. Fehlende Grundlagen ergeben «—». Der Vergleich verändert weder den manuellen Block noch die Warnungen.
 
 ### Q05 A · Führende Eingabe
@@ -135,3 +135,7 @@ Seit 1.32.8 speichert die App die Quelle je Paar unter dem bisherigen LocalStora
 Q05 A regelt die Synchronisierung und die führende Eingabe je Wertepaar. Q05 B betrifft ausschliesslich Rechengenauigkeit und Rundung beim Wechsel der Remaining-Fuel-Optionen. Die Rundungsregeln aller anderen Berechnungen bleiben unverändert. Weitergehende Änderungen erfordern eine ausdrückliche fachliche Entscheidung des Projektinhabers.
 
 Die App speichert die ungerundeten HOLD-Minuten beider Optionen zusammen mit Modus und Referenzwerten für den Neustart. Beim Optionswechsel intern mit voller Rechengenauigkeit arbeiten. Fuel auf ganze kg und Zeiten auf ganze Minuten gerundet anzeigen. Nur eine manuelle Änderung darf einen gerundeten Anzeigewert zur neuen Eingabe machen. Wiederholte Wechsel dürfen keine Rundungsfehler anhäufen. Die Auswahl bleibt unverändert (manuell B, automatisch B nur bei B > A, sonst A).
+
+### DeIce ab 1.34.0
+
+Im Normalbetrieb gilt Block Fuel = Total + WC + APU Fuel + DeIce. Der optionale Zuschlag in kg nach APU hat keine Zeitumrechnung und verändert weder Total noch WC oder Taxi Fuel. Für ETOW und LZFW bleibt DeIce im Block enthalten, da die Enteisung entfallen kann. Bei festem OVRD Block reduziert DeIce die Differenz Δ Block um den eingegebenen Betrag.

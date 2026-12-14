@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### 1.34.0 · 14.12.2026
+
+- DeIce in BLOCK und OVERVIEW nach APU ergänzt. Der Zuschlag erhöht den berechneten Block ohne Einfluss auf Weight Correction oder Taxi Fuel.
+
 ### 1.33.5 · 14.12.2026
 
 - OVERVIEW unterstreicht nur den Block-Fuel-Zahlenwert doppelt und zeigt die High-Speed-Zeitersparnis mit Minuszeichen. LZFW und RTOW erscheinen in MASS & PERFORMANCE kleiner und ohne Fettschrift.
