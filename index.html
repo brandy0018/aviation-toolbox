@@ -734,7 +734,7 @@
 
 /* v1.31.9: Stable input alignment and reordered comparison columns. */
 .ofp-review-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.ofp-review-scroll .ofp-table{min-width:660px}
+
 .ofp-review-scroll .ofp-table td:first-child{width:auto}
 .ofp-review-scroll .ofp-table td:nth-child(4){min-width:182px}
 .ofp-review-scroll .ofp-table td:nth-child(4) input{width:100%;min-width:0;box-sizing:border-box;padding:7px 2px;font-size:13px}
@@ -759,7 +759,35 @@
 .ofp-review-scroll .ofp-table td:nth-child(4) input{text-align:right;width:100%;max-width:none;min-width:0}
 .ofp-review-scroll .ofp-table td:nth-child(4) .ofp-new-unit{text-align:left;width:22px}
 .ofp-new-unit{font-size:12px;color:#c3ced9;white-space:nowrap}
-@media(max-width:600px){.ofp-review-scroll .ofp-table{min-width:660px}.ofp-review-scroll .ofp-table td,.ofp-review-scroll .ofp-table th{padding:5px 4px}.ofp-review-scroll .ofp-table td:nth-child(3){display:table-cell}}
+/* Stack each comparison inside the available phone width. */
+.ofp-dialog{min-width:0}
+@media(max-width:700px){
+  .ofp-review-scroll .ofp-table,#ofpRows{display:block;min-width:0}
+  .ofp-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #ofpRows tr{
+    display:grid;align-items:center;gap:4px;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr) 64px 34px;
+    grid-template-areas:"name name zoom status" "old delta edit edit";
+    padding:9px 0;border-bottom:1px solid #465461;
+  }
+  #ofpRows tr td{display:block;width:auto;min-width:0;padding:0;border:0;text-align:left;font-size:13px;white-space:normal;overflow-wrap:anywhere}
+  #ofpRows td:first-child{grid-area:name;font-weight:700;font-size:14px}
+  #ofpRows .ofp-old{grid-area:old}
+  #ofpRows .ofp-delta{grid-area:delta}
+  #ofpRows td:nth-child(4){grid-area:edit}
+  #ofpRows .ofp-jump-cell{grid-area:zoom;text-align:center}
+  #ofpRows td:last-child{grid-area:status;text-align:center}
+  #ofpRows .ofp-old::before{content:"Alt"}
+  #ofpRows .ofp-delta::before{content:"Δ Neu − Alt"}
+  #ofpRows td:nth-child(4)::before{content:"Neu"}
+  #ofpRows td:nth-child(n+2):nth-child(-n+4){align-self:start}
+  #ofpRows .ofp-delta::before{padding-bottom:9px}
+  #ofpRows .ofp-delta:empty::before{content:none}
+  #ofpRows td:nth-child(n+2):nth-child(-n+4)::before{display:block;color:#b9c9d6;font-size:12px;font-weight:400;margin-bottom:4px}
+  #ofpRows td:nth-child(4) input{font-size:16px}
+  #ofpRows .ofp-old button{white-space:normal;text-align:left}
+  #ezfwRaw{white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical}
+}
 #noAltnBtn{appearance:auto;flex:0 0 auto;width:19px;height:19px;margin:0;accent-color:#8cbad6;cursor:pointer}
 #noAltnBtn:disabled{opacity:.45;cursor:not-allowed}
 @keyframes resetPulse{
@@ -811,7 +839,7 @@
   #remfGroupBody .remf-option-heading{font-size:13px}
   #remfGroupBody .fuelrow label{font-size:12px}
 }
-</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.35.2 · Last update: 14.12.2026</div></div><div class="top-actions">
+</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.35.3 · Last update: 14.12.2026</div></div><div class="top-actions">
   <div class="rel-control">
     <button class="btn rel-btn" type="button" onclick="changeRel(-1)">&lt;</button>
     <input id="relValue" class="rel-input" type="text" value="RLS 1" readonly aria-label="Release">
@@ -959,7 +987,7 @@ function parseWeight(value){
   const normalized=raw.replace(/[.,](?=\d{3}(?:\D|$))/g,'').replace(',','.');
   return parseFloat(normalized)||0;
 }
-const APP_VERSION='1.35.2'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
+const APP_VERSION='1.35.3'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
 const persistedInputIds=[
   'minBlock','tripTime','finalFuel','altFuel','ezfw','rtow',
   'gaTime','holdATime','holdBTime',
