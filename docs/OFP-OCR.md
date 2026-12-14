@@ -7,6 +7,10 @@
 3. EZFW anhand TOW − TOF gegenprüfen und Abweichungen zur Prüfung markieren. RTOW bleibt manuell. TOW aus dem OFP ist kein Ersatz für RTOW.
 4. Bildimport aus Mediathek, Kamera, Datei und Zwischenablage, Zoom, Feldsprünge, Diagnose und manuelle Prüfung mit Bestätigung erhalten. OCR muss vollständig lokal und offline funktionieren. Keine Übertragung der Daten an externe Dienste.
 
+## RLS seit 1.33.2
+
+Fehlt die RLS nach beiden bisherigen Durchläufen, sucht die App im oberen Bildbereich nach einer schmalen, eingerahmten Textzeile. Sie liest deren Mitte vergrössert als einzelne Zeile. Nur das Feld RLS kann daraus ergänzt werden. Die bestehende Prüfung auf RLS mit ein bis drei Ziffern bleibt erhalten. Der zusätzliche Rohtext steht unter FRAMED HEADER in der lokalen Diagnose.
+
 ## Ist – Verarbeitung in 1.32.4
 
 [Parser](https://github.com/brandy0018/fuel-calculator/blob/5d83f830d4b7098aba4babdd3d81aef04418f077/index.html#L1275-L1385) und [Prüfung und Import](https://github.com/brandy0018/fuel-calculator/blob/5d83f830d4b7098aba4babdd3d81aef04418f077/index.html#L1444-L1675). Statische Analyse ohne unabhängige Messung der Erkennungsqualität.

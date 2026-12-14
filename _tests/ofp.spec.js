@@ -210,3 +210,40 @@ test('Q03 geringe OCR-Konfidenz erfordert Bestätigung trotz plausibler Werte', 
   await page.click('#ofpApply');
   await check(page, { tripFuel: 70000, ezfw: 220000, rtow: 330000 });
 });
+
+test('RLS aus kleiner eingerahmter Kopfzeile unter App-Leisten', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.click('#ofpOpenBtn');
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 900;
+    canvas.height = 1280;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#222';
+    ctx.fillRect(0, 0, 900, 1280);
+    ctx.fillStyle = 'white';
+    ctx.font = '18px sans-serif';
+    ctx.fillText('Flight: XX123                       Flight plan                     Print All', 12, 126);
+    ctx.fillRect(24, 169, 852, 1111);
+    ctx.fillStyle = '#ddd';
+    ctx.lineWidth = 2;
+    ctx.fillRect(100, 208, 700, 24);
+    ctx.strokeRect(100, 208, 700, 24);
+    ctx.strokeRect(100, 241, 700, 62);
+    ctx.strokeRect(100, 241, 155, 62);
+    ctx.strokeRect(485, 241, 230, 62);
+    ctx.fillStyle = '#555';
+    ctx.font = '14px "Courier New", monospace';
+    ctx.fillText('XX123     01Jan26Z    AAA/BBB      RLS 4 / 31Dec25 22.30Z             1/7', 105, 225);
+    ctx.fillText('XXX123         AAAA/AAA   00.30Z         Taxi out   .20', 105, 257);
+    ctx.fillText('               BBBB/BBB   09.30Z         Taxi in    .04', 105, 278);
+    ctx.filter = 'blur(0.95px)';
+    ctx.drawImage(canvas, 0, 0);
+    return canvas.toDataURL('image/png').split(',')[1];
+  });
+  await page.setInputFiles('#ofpFile', {
+    name: 'header.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64'),
+  });
+  await expect(page.locator('#ofpStatus')).toContainText('OCR abgeschlossen', { timeout: 30000 });
+  await expect(page.locator('[data-id="relValue"]')).toHaveValue('4');
+});
