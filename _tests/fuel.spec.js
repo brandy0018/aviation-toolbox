@@ -286,3 +286,45 @@ test('Q05 B exaktes HOLD nach Reload bis zur manuellen Eingabe', async ({ page }
   await page.click('#autoBtn');
   await check(page, { remaining: 8154 });
 });
+
+test('Q04 aktive Komponenten, APU nach WC und Briefing auch nach Reload', async ({ page }) => {
+  await prepare(page, { ...complete, tripFuel: 70000, minBlock: 75000, contFuel: 200, apuFuel: 100 });
+  await page.click('#overrideBtn');
+  await enter(page, { block: 80000, manualRf: 6000, ovrdCont: 1400 });
+  await check(page, { total: 77900, weight: 812, calculatedBlockFuel: 78812, blockDelta: '+1188' });
+  await page.reload();
+  await page.click('#briefingBtn');
+  await check(page, { overviewTotalTime: 60, overviewTotalFuel: 6000, overviewBurnoffFuel: 70500,
+    overviewAddTime: 12, overviewAddFuel: 1400, overviewGrandFuel: 77900, overviewApuFuel: 100,
+    overviewWeightCorrection: 812, overviewCalculatedBlock: 78812, overviewBlockDelta: '+1188',
+    overviewBlockFuel: 80000, etow: 299500 });
+  await expect(page.locator('#overviewBlockDelta')).toBeVisible();
+  await expect(page.locator('#overviewRemfBrace')).toBeHidden();
+  await expect(page.locator('#overviewContFuel')).toBeHidden();
+  await page.click('#expandAllBtn');
+  for (const id of ['apuFuel', 'contFuel', 'extraTime', 'holdATime'])
+    await expect(page.locator('#'+id)).not.toBeEditable();
+  await page.click('#overrideBtn');
+  await expect(page.locator('#apuFuel')).toBeEditable();
+  await expect(page.locator('#overviewContFuel')).toBeVisible();
+  await expect(page.locator('#blockDelta')).toBeHidden();
+  await expect(page.locator('#overviewBlockDelta')).toBeHidden();
+  await check(page, { overviewGrandFuel: 73700, overviewBlockFuel: 73800 });
+});
+
+test('Q04 Δ Block bleibt informativ bei beiden Vorzeichen, Null und Lücken', async ({ page }) => {
+  await prepare(page, { ...complete, tripFuel: 70000, minBlock: 80000 });
+  await page.click('#overrideBtn');
+  await enter(page, { manualRf: 8000, ovrdCont: 1500 });
+  for (const [block, delta] of [[81000, '+1000'], [80000, '0'], [79000, '−1000']]) {
+    await enter(page, { block });
+    await check(page, { block, calculatedBlockFuel: 80000, blockDelta: delta, overviewBlockDelta: delta });
+    await expect(page.locator('#blockDelta')).toHaveClass(block<80000 ? /delta-negative/ : /^$/);
+  }
+  await expect(page.locator('#check')).toContainText('BELOW MINIMUM');
+  await enter(page, { ovrdCont: '' });
+  await check(page, { block: 79000, overviewGrandFuel: '—', calculatedBlockFuel: '—',
+    overviewBlockDelta: '—', overviewTotalFuel: 8000, etow: 298500 });
+  await enter(page, { ovrdCont: 0, minBlock: '' });
+  await check(page, { overviewGrandFuel: 78500, blockDelta: '—', weight: '—', block: 79000 });
+});

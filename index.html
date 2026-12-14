@@ -642,6 +642,14 @@
 .section-collapse-heading + .section-collapse-body{margin-top:12px}
 .block-title-row .remf-collapse-btn{margin-left:auto}
 /* Subtle emphasis only while OVERVIEW is expanded. */
+.wrap:not(.ovrd-active) .ovrd-only,.ovrd-active .normal-only{display:none}
+.ovrd-active #blockLabel{grid-column:1 / 4}
+.ovrd-active .block-fuel-row>span:empty{display:none}
+@media(max-width:640px){.ovrd-active #blockLabel{font-size:20px!important}}
+.block-comparison{display:grid;gap:4px;margin:6px 0 10px;font-size:13px;font-variant-numeric:tabular-nums}
+.block-comparison>div{display:flex;justify-content:space-between;gap:8px}
+.delta-negative{color:#ffb34d}
+.ovrd-active .overview-total{border:0;padding-top:0;margin-top:0}
 #overviewCard{transition:background-color .18s ease,border-color .18s ease}
 #overviewCard:has(#overviewCollapseBtn[aria-expanded="true"]){background:#25323c;border-color:#586b7a}
 
@@ -741,7 +749,7 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
 .ofp-import-source{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .ofp-import-source input[type=file]{flex:1 1 185px;min-width:0}
 .ofp-import-source button{flex:0 0 auto}
-</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.32.8 · Last update: 14.12.2026</div></div><div class="top-actions">
+</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.32.9 · Last update: 14.12.2026</div></div><div class="top-actions">
   <div class="rel-control">
     <button class="btn rel-btn" type="button" onclick="changeRel(-1)">&lt;</button>
     <input id="relValue" class="rel-input" type="text" value="RLS 1" readonly aria-label="Release">
@@ -784,7 +792,11 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
 <div class="card" id="blockCard"><div class="block-title-row"><h2>BLOCK</h2><button class="btn override-btn" id="overrideBtn" type="button">OVRD OFF</button><button type="button" class="remf-collapse-btn" id="blockCollapseBtn" aria-expanded="true" aria-controls="blockBody" aria-label="BLOCK einklappen"><span class="remf-chevron" aria-hidden="true">⌄</span></button></div><div id="blockBody" class="section-collapse-body">
 <div class="fuelrow single"><div class="weight-line"><label>Weight Correction</label><span class="weight-delta" id="weightDelta">(Δ 0)</span></div><div></div><span></span><div class="calc" id="weight">0</div><span class="unit">kg</span></div>
 <div class="fuelrow"><label>APU</label><div class="info-time" id="apuTimeRead">00:00</div><span class="unit">hh:mm</span><input id="apuFuel" inputmode="decimal" placeholder="0"><span class="unit">kg</span></div>
-<div class="fuelrow sum block-fuel-row"><label>Block Fuel</label><span></span><span></span><input class="calc big block-fuel-value block-neutral block-fuel-input" id="block" inputmode="decimal" value="0" readonly><span class="unit">kg</span></div>
+<div class="fuelrow sum block-fuel-row"><label id="blockLabel">Block Fuel</label><span></span><span></span><input class="calc big block-fuel-value block-neutral block-fuel-input" id="block" inputmode="decimal" value="0" readonly><span class="unit">kg</span></div>
+<div class="block-comparison ovrd-only">
+  <div><span>Calculated Block</span><span><strong id="calculatedBlockFuel">—</strong> kg</span></div>
+  <div><span>Δ Block</span><span><strong id="blockDelta">—</strong> kg</span></div>
+</div>
 <div class="fuelrow manual-rf-row" id="manualRfRow" hidden>
   <label>OVRD RT / RF</label>
   <input class="manual-rt-input" id="manualRt" inputmode="decimal" value="" placeholder="0">
@@ -805,24 +817,27 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
 </div>
 <div id="check" class="status"></div></div></div>
 
-<div class="card overview-card" id="overviewCard"><div class="section-collapse-heading"><h2>OVERVIEW</h2><button type="button" class="remf-collapse-btn" id="overviewCollapseBtn" aria-expanded="true" aria-controls="overviewBody" aria-label="OVERVIEW einklappen"><span class="remf-chevron" aria-hidden="true">⌄</span></button></div><div id="overviewBody" class="section-collapse-body"><div class="overview-grid">
-<div class="overview-row"><span>Final Reserve</span><span>30</span><span class="overview-unit">min</span><span id="overviewFrFuel">0</span><span class="overview-unit">kg</span></div>
-<div id="overviewRemfBrace" class="overview-remf-pair"><span id="overviewBraceNote" class="overview-brace-note">Alternate + 0 min</span>
+<div class="card overview-card" id="overviewCard"><div class="section-collapse-heading"><h2>OVERVIEW<span class="ovrd-only"> · OVRD</span></h2><button type="button" class="remf-collapse-btn" id="overviewCollapseBtn" aria-expanded="true" aria-controls="overviewBody" aria-label="OVERVIEW einklappen"><span class="remf-chevron" aria-hidden="true">⌄</span></button></div><div id="overviewBody" class="section-collapse-body"><div class="overview-grid">
+<div class="overview-row normal-only"><span>Final Reserve</span><span>30</span><span class="overview-unit">min</span><span id="overviewFrFuel">0</span><span class="overview-unit">kg</span></div>
+<div id="overviewRemfBrace" class="overview-remf-pair normal-only"><span id="overviewBraceNote" class="overview-brace-note">Alternate + 0 min</span>
 <div class="overview-row"><span id="overviewGaLabel">G/A</span><span id="overviewGaTime">0</span><span class="overview-unit">min</span><span id="overviewGaFuel">0</span><span class="overview-unit">kg</span></div>
 <div class="overview-row"><span>HOLD</span><span id="overviewHoldTime">0</span><span class="overview-unit">min</span><span id="overviewHoldFuel">0</span><span class="overview-unit">kg</span></div>
 </div>
 <div class="overview-row overview-total"><strong>Remaining Fuel</strong><strong id="overviewTotalTime">30</strong><span class="overview-unit">min</span><strong id="overviewTotalFuel">0</strong><span class="overview-unit">kg</span></div>
     <div class="overview-row overview-burnoff"><span>Burnoff</span><span id="overviewBurnoffTime">00:00</span><span class="overview-unit">hh:mm</span><span id="overviewBurnoffFuel">0</span><span class="overview-unit">kg</span></div>
-<div class="overview-row"><span>Contingency</span><span id="overviewContTime">0</span><span class="overview-unit">min</span><span id="overviewContFuel">0</span><span class="overview-unit">kg</span></div>
-<div class="overview-row"><span>High Speed</span><span id="overviewHsTime">0</span><span class="overview-unit">min</span><span id="overviewHsFuel">0</span><span class="overview-unit">kg</span></div>
-<div class="overview-row"><span>Extra</span><span id="overviewExtraTime">0</span><span class="overview-unit">min</span><span id="overviewExtraFuel">0</span><span class="overview-unit">kg</span></div>
+<div class="overview-row normal-only"><span>Contingency</span><span id="overviewContTime">0</span><span class="overview-unit">min</span><span id="overviewContFuel">0</span><span class="overview-unit">kg</span></div>
+<div class="overview-row normal-only"><span>High Speed</span><span id="overviewHsTime">0</span><span class="overview-unit">min</span><span id="overviewHsFuel">0</span><span class="overview-unit">kg</span></div>
+<div class="overview-row normal-only"><span>Extra</span><span id="overviewExtraTime">0</span><span class="overview-unit">min</span><span id="overviewExtraFuel">0</span><span class="overview-unit">kg</span></div>
+<div class="overview-row ovrd-only"><span>Additions</span><span id="overviewAddTime">—</span><span class="overview-unit">min</span><span id="overviewAddFuel">—</span><span class="overview-unit">kg</span></div>
 <div class="overview-divider" aria-hidden="true"></div>
 <div class="overview-row overview-grand-total"><strong>Total</strong><span></span><span></span><strong id="overviewGrandFuel">0</strong><span class="overview-unit">kg</span></div>
 <div class="overview-divider" aria-hidden="true"></div>
 <div class="overview-row"><span>Weight Correction</span><span></span><span></span><span id="overviewWeightCorrection">0</span><span class="overview-unit">kg</span></div>
 <div class="overview-row"><span>APU</span><span id="overviewApuTime">0</span><span class="overview-unit">min</span><span id="overviewApuFuel">0</span><span class="overview-unit">kg</span></div>
 <div class="overview-divider" aria-hidden="true"></div>
-<div class="overview-row overview-block-fuel"><strong>Block Fuel</strong><span></span><span></span><strong id="overviewBlockFuel">0</strong><strong class="overview-unit">kg</strong></div>
+<div class="overview-row ovrd-only"><span>Calculated Block</span><span></span><span></span><span id="overviewCalculatedBlock">—</span><span class="overview-unit">kg</span></div>
+<div class="overview-row ovrd-only"><span>Δ Block</span><span></span><span></span><span id="overviewBlockDelta">—</span><span class="overview-unit">kg</span></div>
+<div class="overview-row overview-block-fuel"><strong id="overviewBlockLabel">Block Fuel</strong><span></span><span></span><strong id="overviewBlockFuel">0</strong><strong class="overview-unit">kg</strong></div>
 </div></div></div>
 <div class="card massperf-card" id="massPerfCard"><div class="section-collapse-heading"><h2>MASS &amp; PERFORMANCE</h2><button type="button" class="remf-collapse-btn" id="massPerfCollapseBtn" aria-expanded="true" aria-controls="massPerfBody" aria-label="MASS & PERFORMANCE einklappen"><span class="remf-chevron" aria-hidden="true">⌄</span></button></div><div id="massPerfBody" class="section-collapse-body">
   <div class="massperf-grid">
@@ -877,7 +892,7 @@ function parseWeight(value){
   const normalized=raw.replace(/[.,](?=\d{3}(?:\D|$))/g,'').replace(',','.');
   return parseFloat(normalized)||0;
 }
-const APP_VERSION='1.32.8'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
+const APP_VERSION='1.32.9'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
 const persistedInputIds=[
   'minBlock','tripTime','finalFuel','altFuel','ezfw','rtow',
   'gaTime','holdATime','holdBTime',
@@ -1125,8 +1140,7 @@ function calc(){
   show('overviewGaFuel',fmt(useB?alt:gaF));
   show('overviewHoldTime',rounded(useB?hbT:ha));
   show('overviewHoldFuel',fmt(useB?hbF:haF));
-  show('overviewTotalTime',rounded(remT));
-  show('overviewTotalFuel',fmt(rem));
+
 
   const trip=required('tripFuel'),taxi=required('taxi'),rate=tripFlow();
   syncExtra(rate);
@@ -1149,24 +1163,39 @@ function calc(){
   show('overviewExtraFuel',fmt(extra));
   show('contTimeRead',rate?'≈ '+contTime:'—');
   show('hsTime','≈ '+rounded(hs/110));
-  const total=rem+taxi+trip+cont+hs+extra;
+  const rfBlocked=legacyBlocked('manualRf',ovrdRfSource,flow);
+  const addBlocked=legacyBlocked('ovrdCont',ovrdAddSource,rate);
+  const rf=overrideMode ? (rfBlocked ? NaN : required('manualRf')) : rem;
+  const additions=addBlocked ? NaN : required('ovrdCont');
+  const total=overrideMode ? taxi+trip+rf+additions : rem+taxi+trip+cont+hs+extra;
+  const mb=required('minBlock'),activeWc=Math.max(0,((total-mb)/1000)*280);
+  calculatedBlock=total+activeWc+apu;
+  const block=overrideMode?required('block'):calculatedBlock;
+  if(!overrideMode) $('block').value=fmt(block);
+
   show('total',fmt(total));
+  show('overviewTotalTime',overrideMode ? (rfBlocked?'—':$('manualRt').value.trim()||'—') : rounded(remT));
+  show('overviewTotalFuel',fmt(rf));
+  show('overviewAddTime',addBlocked?'—':$('ovrdAddTime').value.trim()||'—');
+  show('overviewAddFuel',fmt(additions));
   show('overviewGrandFuel',fmt(total));
-  const mb=required('minBlock'),normalWc=Math.max(0,((total-mb)/1000)*280);
   show('apuTimeRead',hhmm(apu/4));
   show('overviewApuTime',String(Math.round((apu/4)*10)/10));
   show('overviewApuFuel',fmt(apu));
-  calculatedBlock=total+normalWc+apu;
-  const block=overrideMode?required('block'):calculatedBlock;
-  if(!overrideMode) $('block').value=fmt(block);
   show('overviewBlockFuel',fmt(block));
   showMass(block,taxi);
   show('weightDelta',known(total-mb)?'(Δ '+fmt(total-mb)+' kg)':'—');
-  const manualRf=legacyBlocked('manualRf',ovrdRfSource,flow) ? NaN : required('manualRf');
-  const manualAdd=legacyBlocked('ovrdCont',ovrdAddSource,rate) ? NaN : required('ovrdCont');
-  const rf=overrideMode ? manualRf : rem;
-  const additions=overrideMode ? manualAdd : cont+hs+extra;
-  const activeWc=overrideMode ? Math.max(0,((taxi+trip+rf+additions-mb)/1000)*280) : normalWc;
+  if(overrideMode){
+    // Compare displayed whole kg, without changing the manual block or its checks.
+    const delta=Math.round(block)-Math.round(calculatedBlock);
+    const signed=delta<0?'−'+fmt(-delta):delta>0?'+'+fmt(delta):fmt(delta);
+    show('calculatedBlockFuel',fmt(calculatedBlock));
+    show('overviewCalculatedBlock',fmt(calculatedBlock));
+    for(const id of ['blockDelta','overviewBlockDelta']){
+      show(id,signed);
+      $(id).classList.toggle('delta-negative',delta<0);
+    }
+  }
   show('weight',fmt(activeWc));
   show('overviewWeightCorrection',fmt(activeWc));
   window.remainingFuelAtTakeOff=overrideMode ? rf+additions : rem+cont+hs+extra;
@@ -1179,9 +1208,15 @@ function calc(){
 const overrideInputIds=['gaTime','holdATime','holdBTime','holdBFuel','contFuel','hsFuel','extraTime','extraFuel','apuFuel'];
 
 function applyOverrideVisuals(){
+  $('overviewCard').closest('.wrap').classList.toggle('ovrd-active',overrideMode);
+  const label=overrideMode?'OVRD Block Fuel':'Block Fuel';
+  show('blockLabel',label);
+  show('overviewBlockLabel',label);
   overrideInputIds.forEach(id=>{
     const el=$(id);
     if(!el)return;
+    el.readOnly=overrideMode || id==='holdBFuel' ||
+      (id==='holdBTime' && holdBMode!=='manual') || (id==='holdATime' && holdBMode==='manual');
     el.classList.toggle('override-locked',overrideMode);
   });
 
@@ -1204,28 +1239,9 @@ function setOverrideMode(on){
   if(overrideMode){
     $('block').value=known(calculatedBlock)?fmt(calculatedBlock):'';
     $('block').placeholder='—';
-    $('manualRf').value='';$('manualRt').value='';ovrdRfSource=null;
-    overrideInputIds.forEach(id=>{
-      const el=$(id);
-      if(el)el.readOnly=true;
-    });
-  }else{
-    $('manualRf').value='';$('manualRt').value='';ovrdRfSource=null;
-    overrideInputIds.forEach(id=>{
-      const el=$(id);
-      if(!el)return;
-      if(id==='holdBFuel'){
-        el.readOnly=true;
-      }else if(id==='holdBTime'){
-        el.readOnly=holdBMode!=='manual';
-      }else{
-        el.readOnly=false;
-      }
-    });
-    applyHoldBMode();
   }
-
-  applyOverrideVisuals();
+  $('manualRf').value='';$('manualRt').value='';ovrdRfSource=null;
+  applyHoldBMode();
   calc();
 }
 
