@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### 1.35.3 · 14.12.2026
+
+- OFP-Prüfung auf schmalen Displays pro Feld gruppiert. Altwert, Differenz, Eingabe, Zoom und Status bleiben zusammen sichtbar.
+
 ### 1.35.2 · 14.12.2026
 
 - Expand All / Collapse All entfernt und die Höhe der Kopfzeilenbuttons und des RLS-Felds vereinheitlicht.

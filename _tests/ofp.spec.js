@@ -257,3 +257,17 @@ async function checkHeader(page, faint, expected) {
   await expect(page.locator('#ofpStatus')).toContainText('OCR abgeschlossen', { timeout: 30000 });
   await expect(page.locator('[data-id="relValue"]')).toHaveValue(expected);
 }
+
+test('Mobile OFP-Prüfung passt mit Diagnose und Vergleichswerten in die Displaybreite', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await review(page);
+  await page.locator('#ezfwDiagnostic summary').click();
+  for (const width of [375, 320, 402, 768]) {
+    await page.setViewportSize({ width, height: 812 });
+    for (const selector of ['#ofpModal', '.ofp-review-scroll', '#ezfwRaw']) {
+      expect(await page.locator(selector).evaluate(el => el.scrollWidth <= el.clientWidth), selector).toBe(true);
+    }
+    await expect(page.locator('#ofpRows tr')).toHaveCount(8);
+    await expect(page.locator('#ofpRows input').first()).toBeVisible();
+  }
+});
