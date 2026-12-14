@@ -2,6 +2,11 @@
 
 ## Unveröffentlicht
 
+### 1.32.8 · 14.12.2026
+
+- Q05 A · Extra, OVRD Additions und OVRD RT/RF behalten die letzte manuelle Eingabe bei Flusswechsel und Neustart. Alte Wertepaare ohne eindeutige Quelle bleiben bei geändertem oder fehlendem Fluss bis zur Bearbeitung aus der Rechnung ausgeschlossen.
+- Q05 B · HOLD-Zeiten bleiben beim Optionswechsel und nach einem Neustart intern ungerundet.
+
 ### 1.32.7 · 13.12.2026
 
 - Q03 · OFP-Entwurf vor der Übernahme vollständig prüfen. Fehler sperren den gesamten Import. Warnungen und Lücken erfordern eine Sammelbestätigung. Altwerte lassen sich einzeln übernehmen. RTOW bleibt unverändert.
