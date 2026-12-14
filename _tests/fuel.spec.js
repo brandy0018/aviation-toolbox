@@ -113,7 +113,7 @@ test('REG Speichern nach Reset, Reload und erneuter Reset', async ({ page }) => 
   await check(page, { taxi: 500, tripFuel: 60000 });
   await page.getByRole('button', { name: 'Reset', exact: true }).click();
   await check(page, { taxi: '', tripFuel: '', relValue: 'RLS 1' });
-  await expect(page.locator('#referenceBody')).toBeVisible();
+  await expect(page.locator('#referenceBody')).toBeHidden();
   await expect(page.locator('#noAltnBtn')).toBeChecked();
   expect(await page.evaluate(k => localStorage.getItem(k), key)).toBeNull();
 });
@@ -375,4 +375,18 @@ test('Fuel Components öffnet alle drei Bereiche gemeinsam und zeigt beide RF-Op
   for (const id of ['gaTime', 'extraFuel', 'deIceFuel']) await expect(page.locator('#' + id)).toBeVisible();
   await page.click('#remfCollapseBtn');
   for (const id of ['gaTime', 'extraFuel', 'deIceFuel']) await expect(page.locator('#' + id)).toBeHidden();
+});
+
+test('Reset bestätigt offene und geschlossene REFERENCE jeweils mit einem Lichtimpuls', async ({ page }) => {
+  const button = page.locator('#referenceCollapseBtn');
+  const card = page.locator('.card:has(> #referenceBody)');
+  await button.click();
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole('button', { name: 'Reset', exact: true }).click();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#referenceBody')).toBeHidden();
+    await expect(card).toHaveCSS('animation-name', 'resetPulse');
+    await expect(card).toHaveCSS('animation-iteration-count', '1');
+    await expect(card).toHaveCSS('animation-name', 'none');
+  }
 });

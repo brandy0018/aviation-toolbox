@@ -28,7 +28,7 @@ Der Projektinhaber hat die folgenden Vorgaben bestätigt. Die IDs dienen der Zuo
 - **F01** Sämtliche bestehenden Funktionen sowie [Formeln, Flugzeugkonstanten, Grenzwerte und Annahmen](CALCULATIONS.md) erhalten, soweit Q01–Q05 keine gezielte Änderung vorgeben.
 - **F02** Beide Remaining-Fuel-Optionen mit gegenseitig ausschliessenden Checkboxen, Zeit- und Fuelumrechnung, Additions, Block, Override, Overview und Mass & Performance erhalten.
 - **F03** Vier einzeln und gemeinsam aufklappbare Hauptbereiche. FUEL COMPONENTS bündelt REMAINING FUEL, TRIP & ADDITIONS und BLOCK. Beide RF-Optionen stehen nebeneinander. Selected öffnet die Details. Briefing öffnet nur Overview und Mass & Performance.
-- **F04** Reset setzt Eingaben sichtbar zurück, schliesst alle Hauptbereiche und öffnet anschliessend nur REFERENCE. Den entfernten TEST-Button nicht in die produktive Oberfläche zurückbringen.
+- **F04** Reset setzt Eingaben sichtbar zurück, schliesst alle Hauptbereiche und lässt das geschlossene REFERENCE-Fenster einmal aufleuchten. Den entfernten TEST-Button nicht in die produktive Oberfläche zurückbringen.
 - **F05** Schweizer Zahlenformat, bestehendes Eingabekonzept für kg, dezimale Tonnen und Zeiten sowie Release-Steuerung bewahren.
 
 ## OFP-Import
