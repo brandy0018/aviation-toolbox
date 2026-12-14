@@ -88,15 +88,15 @@ async function upload(page) {
 const previous = { ezfw: 210000, rtow: 330000, taxi: 700, tripFuel: 65000,
   tripTime: '09:00', altFuel: 900, finalFuel: 3100, minBlock: 75000 };
 
-async function review(page) {
+async function review(page, confidence = 99) {
   await prepare(page, previous);
   // Nur die Erkennung ersetzen. Parser, Prüfdialog und Übernahme bleiben echt.
-  await page.evaluate(text => {
+  await page.evaluate(({ text, confidence }) => {
     window.Tesseract = { createWorker: async () => ({
-      recognize: async () => ({ data: { text, confidence: 99 } }),
+      recognize: async () => ({ data: { text, confidence } }),
       terminate: async () => {},
     }) };
-  }, single);
+  }, { text: single, confidence });
   await upload(page);
   await check(page, { ...previous, relValue: 'RLS 1' });
 }
@@ -144,4 +144,69 @@ test.describe('Offline', () => {
     await expect(offline.locator('[data-id="minBlock"]')).toHaveValue('80.000');
     await expect(offline.locator('[data-id="taxi"]')).toHaveValue('500');
   });
+});
+
+test('Q03 Lücken bestätigen, Altwert bewusst wählen und Bestätigung zurücksetzen', async ({ page }) => {
+  await review(page);
+  await expect(page.locator('#ofpConfirm')).toBeHidden();
+  await page.fill('[data-id="ezfw"]', '221000');
+  await expect(page.locator('#ofpConfirm')).toBeVisible();
+  await page.fill('[data-id="ezfw"]', '220000');
+  await expect(page.locator('#ofpConfirm')).toBeHidden();
+  await page.fill('[data-id="taxi"]', '');
+  await page.fill('[data-id="altFuel"]', '');
+  await page.fill('[data-id="relValue"]', '');
+  await page.click('#ofpApply');
+  await check(page, { ...previous, relValue: 'RLS 1' });
+  await page.check('#ofpConfirm');
+  await page.getByRole('button', { name: /TAXI FUEL Altwert/ }).click();
+  await expect(page.locator('#ofpConfirm')).not.toBeChecked();
+  await expect(page.locator('[data-id="taxi"]')).toHaveValue('700');
+  await page.check('#ofpConfirm');
+  await page.click('#ofpApply');
+  await page.reload();
+  await check(page, { relValue: '', taxi: 700, altFuel: '', tripFuel: 70000, rtow: 330000, block: '—' });
+});
+
+test('Q03 Sperren, feldübergreifende Korrektur und bestätigte Ausnahme', async ({ page }) => {
+  await review(page);
+  for (const [id,bad,good] of [
+    ['ezfw','239951','220000'], ['tripFuel','154230','70000'], ['tripFuel','0','70000'],
+    ['tripTime','00:00','10:00'], ['tripTime','10:60','10:00'], ['finalFuel','0','3000'],
+    ['taxi','-1','500'], ['taxi','1.2','500'], ['minBlock','154230','80000'],
+  ]) {
+    await page.fill('[data-id="'+id+'"]', bad);
+    await page.click('#ofpApply');
+    await expect(page.locator('#ofpStatus')).toContainText('Ungültig');
+    await check(page, { ...previous, relValue: 'RLS 1' });
+    await page.fill('[data-id="'+id+'"]', good);
+  }
+  await page.fill('[data-id="minBlock"]', '69000');
+  await page.click('#ofpApply');
+  await expect(page.locator('#ofpStatus')).toContainText('Ungültig');
+  await page.fill('[data-id="tripFuel"]', '60000');
+  await expect(page.locator('#ofpNotice')).toBeEmpty();
+  await page.fill('[data-id="taxi"]', '0');
+  await page.click('#ofpApply');
+  await check(page, previous);
+  await page.check('#ofpConfirm');
+  await page.click('#ofpApply');
+  await check(page, { taxi: 0, minBlock: 69000, tripFuel: 60000, rtow: 330000 });
+});
+
+test('Q03 vollständig leerer Entwurf bleibt gesperrt', async ({ page }) => {
+  await review(page);
+  for(const field of await page.locator('#ofpRows input').all()) await field.fill('');
+  await page.click('#ofpApply');
+  await expect(page.locator('#ofpStatus')).toContainText('Alle Felder sind leer');
+  await check(page, { ...previous, relValue: 'RLS 1' });
+});
+
+test('Q03 geringe OCR-Konfidenz erfordert Bestätigung trotz plausibler Werte', async ({ page }) => {
+  await review(page, 79);
+  await page.click('#ofpApply');
+  await check(page, previous);
+  await page.check('#ofpConfirm');
+  await page.click('#ofpApply');
+  await check(page, { tripFuel: 70000, ezfw: 220000, rtow: 330000 });
 });

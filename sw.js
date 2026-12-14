@@ -1,4 +1,4 @@
-const CACHE_NAME='fuelcalc-v1.32.6';
+const CACHE_NAME='fuelcalc-v1.32.7';
 const APP_SHELL=['./','./index.html','./manifest.webmanifest',
   './ocr/eng.traineddata.gz',
   './ocr/tesseract-core-lstm.js',

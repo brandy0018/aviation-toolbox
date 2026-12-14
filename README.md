@@ -1,4 +1,6 @@
-Fuel Calculator v1.32.6 — Last update: 13.12.2026
+Fuel Calculator v1.32.7 — Last update: 13.12.2026
+
+Neu in 1.32.7 wird der OFP-Entwurf vor der gemeinsamen Übernahme vollständig geprüft. Antippen eines Altwerts kopiert ihn nach Neu. Leere Felder löschen nach Bestätigung den bisherigen Wert.
 
 Neu in 1.32.6 erscheint «—» bei fehlenden Berechnungsgrundlagen. Explizite 0 kg bei ALTN bleiben gültig.
 

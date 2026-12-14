@@ -694,7 +694,13 @@
 .ofp-table td:last-child,.ofp-table th:last-child{width:38px;text-align:center;padding-left:2px;padding-right:2px}
 .ofp-ocr-icon{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:18px;font-weight:800;line-height:1}
 .ofp-ocr-icon.recognized{color:#3ed38a}
-.ofp-ocr-icon.missing{color:#ff7777}
+.ofp-old button{color:inherit;background:none;border:0;padding:6px 0;text-decoration:underline;font:inherit;cursor:pointer}
+.ofp-old button[aria-pressed=true]{color:#3ed38a}
+.ofp-old button[aria-pressed=true]::after{content:' ✓'}
+#ofpConfirmRow[hidden]{display:none}
+#ofpConfirm{width:auto;vertical-align:middle}
+#ofpNotice{color:#ffb34d}
+.ofp-ocr-icon.invalid{color:#ff7777}
 .ofp-ocr-icon.problematic{color:#ffb34d}
 @media(max-width:600px){.ofp-table td:last-child,.ofp-table th:last-child{width:28px}.ofp-ocr-icon{width:23px;height:23px}}
 
@@ -735,7 +741,7 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
 .ofp-import-source{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .ofp-import-source input[type=file]{flex:1 1 185px;min-width:0}
 .ofp-import-source button{flex:0 0 auto}
-</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.32.6 · Last update: 13.12.2026</div></div><div class="top-actions">
+</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.32.7 · Last update: 13.12.2026</div></div><div class="top-actions">
   <div class="rel-control">
     <button class="btn rel-btn" type="button" onclick="changeRel(-1)">&lt;</button>
     <input id="relValue" class="rel-input" type="text" value="RLS 1" readonly aria-label="Release">
@@ -854,6 +860,8 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
  <textarea id="ofpText" hidden aria-hidden="true" tabindex="-1"></textarea>
  <details id="ezfwDiagnostic" hidden style="margin:10px 0;padding:10px;border:1px solid #b57b31;border-radius:8px"><summary>OCR-Diagnose: Rohtext anzeigen</summary><p class="ofp-note">Zeigt den vollständigen OCR-Rohtext sowie gegebenenfalls den separat erkannten Gewichtsbereich und Hinweise zur EZFW-Prüfung.</p><textarea id="ezfwRaw" readonly rows="9" style="width:100%;font-family:monospace;font-size:12px"></textarea><button type="button" id="ezfwCopy">Diagnose kopieren</button></details>
  <div id="ofpReview" hidden><div class="ofp-review-scroll"><table class="ofp-table"><thead><tr><th>REFERENCE</th><th>Alt</th><th>Δ Neu − Alt</th><th>Neu</th><th class="ofp-jump-cell" aria-label="OFP-Ausschnitt"></th><th aria-label="OCR-Status">OCR</th></tr></thead><tbody id="ofpRows"></tbody></table></div>
+ <div id="ofpNotice" role="status"></div>
+ <label id="ofpConfirmRow" hidden><input type="checkbox" id="ofpConfirm"> Alle markierten Werte und fehlenden Angaben geprüft</label>
  <div class="ofp-actions"><button type="button" class="btn" id="ofpApply">Bestätigte Werte übernehmen</button></div></div>
  <div class="ofp-actions"><button type="button" class="btn" id="ofpClose">Schließen</button></div>
  </div></div>
@@ -869,7 +877,7 @@ function parseWeight(value){
   const normalized=raw.replace(/[.,](?=\d{3}(?:\D|$))/g,'').replace(',','.');
   return parseFloat(normalized)||0;
 }
-const APP_VERSION='1.32.6'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
+const APP_VERSION='1.32.7'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
 const persistedInputIds=[
   'minBlock','tripTime','finalFuel','altFuel','ezfw','rtow',
   'gaTime','holdATime','holdBTime',
@@ -1345,8 +1353,8 @@ applyOverrideVisuals();
 calc();
 
 /* Save after normal field edits and mode/button changes. */
-document.addEventListener('input',()=>{setTimeout(saveState,0)});
-document.addEventListener('change',()=>{setTimeout(saveState,0)});
+document.addEventListener('input',e=>{if(!e.target.closest('#ofpModal'))setTimeout(saveState,0)});
+document.addEventListener('change',e=>{if(!e.target.closest('#ofpModal'))setTimeout(saveState,0)});
 document.addEventListener('click',e=>{
   if(e.target.closest('#autoBtn,#overrideBtn')) setTimeout(saveState,0);
 });
@@ -1517,7 +1525,7 @@ function parse(text){
  relValue:number(header,/\bRLS\s*[:.\-]?\s*(\d{1,3})\b/)
  };
 }
-let detected={},objectUrl=null,selectionToken=0,reviewReady=false;
+let lowConfidence=false,detected={},objectUrl=null,selectionToken=0,reviewReady=false;
 function clearOFPResult(){$('ezfwDiagnostic').hidden=true;$('ezfwDiagnostic').open=false;$('ezfwRaw').value='';detected={};reviewReady=false;$('ofpText').value='';$('ofpRows').replaceChildren();$('ofpReview').hidden=true;$('ofpApply').disabled=true;}
 const stage=$('ofpStage'),preview=$('ofpPreview');
 let fit=1,zoom=1,panX=0,panY=0,imgW=0,imgH=0,lastTap=0;
@@ -1539,7 +1547,7 @@ stage.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId)||!gesture
 function release(e){if(!pointers.has(e.pointerId))return;const wasTap=pointers.size===1&&gesture?.type==='pan'&&!gesture.moved;const pos=point(e);pointers.delete(e.pointerId);if(!pointers.size){stage.classList.remove('dragging');gesture=null;if(wasTap){const now=Date.now();if(now-lastTap<330){zoomAt(zoom>fit*1.5?fit/zoom:2,pos.x,pos.y);lastTap=0;}else lastTap=now;}}else{const p=[...pointers.values()][0];gesture={type:'pan',x:p.x,y:p.y,px:panX,py:panY,moved:true};}}
 stage.addEventListener('pointerup',release);stage.addEventListener('pointercancel',release);
 window.addEventListener('resize',()=>{if(imgW&& !$('ofpViewer').hidden)initialOFPView();});
-function ofpDigits(raw){return String(raw??'').replace(/\./g,'');}
+function ofpDigits(raw){const value=String(raw??'');return /^\d{1,3}\.\d{3}$/.test(value)?value.replace('.',''):value;}
 // Approximate field locations in the standardized A4 OFP layout.
 // Coordinates are relative to the paper, not the screenshot surrounding it.
 const ofpTargets={
@@ -1576,30 +1584,57 @@ function zoomToOFPField(id){
  drawImage();
 }
 function formatOFPValue(id,raw){const value=String(raw??'').trim();if(!value||id==='relValue'||id==='tripTime')return value;const digits=ofpDigits(value);return /^\d{1,6}$/.test(digits)?digits.replace(/\B(?=(\d{3})+(?!\d))/g,'.'):value;}
-function classifyOFPField(id,raw,data){
- raw=id==='relValue'||id==='tripTime'?raw:ofpDigits(raw);
- if(!raw)return 'missing';
- if(id==='ezfw' && (data._ezfwConflict || !data._ezfwOcr || data._ezfwCalculated===null || Number(data._ezfwOcr)!==data._ezfwCalculated))return 'problematic';
- if(id==='relValue')return /^\d{1,3}$/.test(raw)?'recognized':'problematic';
+function classifyOFPField(id,raw,draft){
+ if(!raw)return 'problematic';
+ if(id==='relValue')return /^\d{1,3}$/.test(raw)?'recognized':'invalid';
  if(id==='tripTime'){
   const match=raw.match(/^(\d{1,2}):(\d{2})$/);
-  return match&&Number(match[1])<=24&&Number(match[2])<60?'recognized':'problematic';
+  if(!match || Number(match[2])>59 || !mins(raw))return 'invalid';
+  return Number(match[1])>24?'problematic':'recognized';
  }
- if(!/^\d{1,6}$/.test(raw))return 'problematic';
+ if(!/^\d{1,6}$/.test(raw))return 'invalid';
  const value=Number(raw);
- if(id==='ezfw' && (value<100000||value>239950))return 'problematic';
- if(id==='taxi' && (value<100||value>10000))return 'problematic';
- if(id==='tripFuel' && (value<1000||value>154229))return 'problematic';
- if(id==='minBlock' && (value<1000||value>154229))return 'problematic';
- if(id==='finalFuel' && (value<100||value>10000))return 'problematic';
+ if(id==='ezfw'){
+  if(value>239950)return 'invalid';
+  if(value<100000 || detected._ezfwConflict || !detected._ezfwOcr ||
+     value!==detected._ezfwCalculated || value!==Number(detected._ezfwOcr))return 'problematic';
+ }
+ if(id==='tripFuel' && (!value || value>154229))return 'invalid';
+ if(id==='minBlock' && (value>154229 || value<Number(draft.tripFuel)))return 'invalid';
+ if(id==='finalFuel' && !value)return 'invalid';
+ if((id==='taxi'||id==='finalFuel') && (value<100||value>10000))return 'problematic';
+ if((id==='tripFuel'||id==='minBlock') && value<1000)return 'problematic';
  if(id==='altFuel' && value>30000)return 'problematic';
- if(id==='minBlock' && Number(data.tripFuel)>0 && value<Number(data.tripFuel))return 'problematic';
  return 'recognized';
+}
+
+// Validate the entire current draft, including cross-field checks, before writing.
+function reviewDraft(){
+ const inputs=Array.from($('ofpRows').querySelectorAll('input'));
+ const draft={};
+ for(const input of inputs){
+  const id=input.dataset.id,raw=input.value.trim();
+  draft[id]=id==='relValue'||id==='tripTime'?raw:ofpDigits(raw);
+ }
+ const invalid=[],warnings=[];
+ for(const input of inputs){
+  const id=input.dataset.id,label=input.getAttribute('aria-label');
+  let state=classifyOFPField(id,draft[id],draft);
+  if(state==='recognized' && lowConfidence)state='problematic';
+  setOFPStatus(input.closest('tr').lastElementChild,state);
+  if(state==='invalid')invalid.push(label);
+  if(state==='problematic')warnings.push(label);
+ }
+ const error=invalid.length?'Ungültige Werte: '+invalid.join(', '):
+  !Object.values(draft).some(Boolean)?'Ungültiger Import: Alle Felder sind leer.':'';
+ $('ofpConfirmRow').hidden=!!error || !warnings.length;
+ $('ofpNotice').textContent=error || (warnings.length?'Bitte prüfen: '+warnings.join(', ')+'. Leere Felder löschen bisherige Werte.':'');
+ return {draft,error,needsConfirmation:warnings.length>0};
 }
 function setOFPStatus(statusCell,state){
  const icon=statusCell.firstElementChild;
- const symbols={recognized:'✓',missing:'✕',problematic:'?'};
- const labels={recognized:'Erkannt',missing:'Nicht erkannt',problematic:'Problematisch'};
+ const symbols={recognized:'✓',invalid:'✕',problematic:'?'};
+ const labels={recognized:'Plausibel',invalid:'Ungültig',problematic:'Bitte prüfen'};
  icon.className='ofp-ocr-icon '+state;
  icon.textContent=symbols[state];
  icon.setAttribute('aria-label',labels[state]);
@@ -1647,13 +1682,26 @@ function showReview(data){detected=data;reviewReady=true;$('ofpApply').disabled=
   input.setAttribute('aria-label',label);
   updateOFPDelta(id,oldRaw,input.value,deltaCell);
   const symbol=document.createElement('span');status.append(symbol);
-  setOFPStatus(status,classifyOFPField(id,String(input.value).trim(),data));
-  input.addEventListener('blur',()=>{input.value=formatOFPValue(id,input.value);updateOFPDelta(id,oldRaw,input.value,deltaCell);});
-  input.addEventListener('input',()=>{
-   const raw=input.value.trim();input.classList.toggle('missing',!raw);updateOFPDelta(id,oldRaw,raw,deltaCell);
-   // Manuell geänderte Werte müssen vor der Übernahme nochmals geprüft werden.
-   setOFPStatus(status,raw?'problematic':'missing');
-  });
+  function edit(useOld){
+   const raw=input.value.trim();
+   input.classList.toggle('missing',!raw);
+   oldButton.setAttribute('aria-pressed',String(useOld));
+   updateOFPDelta(id,oldRaw,raw,deltaCell);
+   $('ofpConfirm').checked=false;
+   $('ofpStatus').textContent='';
+   reviewDraft();
+  }
+  const oldButton=document.createElement('button');
+  if(ofpComparable(id,oldRaw)!==null){
+   oldButton.type='button';
+   oldButton.textContent=oldCell.textContent;
+   oldButton.setAttribute('aria-label',label+' Altwert übernehmen: '+oldButton.textContent);
+   oldButton.setAttribute('aria-pressed','false');
+   oldButton.onclick=()=>{input.value=ofpOldDisplay(id,oldRaw);edit(true);};
+   oldCell.replaceChildren(oldButton);
+  }
+  input.addEventListener('blur',()=>{input.value=formatOFPValue(id,input.value);});
+  input.addEventListener('input',()=>edit(false));
   const newWrap=document.createElement('span');newWrap.className='ofp-new-wrap';
   const newUnit=document.createElement('span');newUnit.className='ofp-new-unit';newUnit.textContent=ofpUnit(id);
   newWrap.append(input,newUnit);cell.append(newWrap);
@@ -1663,11 +1711,13 @@ function showReview(data){detected=data;reviewReady=true;$('ofpApply').disabled=
   jump.addEventListener('click',()=>zoomToOFPField(id));jumpCell.append(jump);
   tr.append(td,oldCell,deltaCell,cell,jumpCell,status);$('ofpRows').append(tr);
  });
+ $('ofpConfirm').checked=false;
+ reviewDraft();
  $('ofpReview').hidden=false;
 }
 $('ofpOpenBtn').onclick=()=>{$('ofpModal').hidden=false;$('ofpStatus').textContent='';};
 $('ofpText').addEventListener('input',clearReviewOnly);
-$('ofpClose').onclick=()=>{$('ofpModal').hidden=true;};
+$('ofpClose').onclick=()=>{selectionToken++;clearReviewOnly();$('ofpModal').hidden=true;};
 
 function clearReviewOnly(){detected={};reviewReady=false;$('ofpRows').replaceChildren();$('ofpReview').hidden=true;$('ofpApply').disabled=true;}
 let ocrEnginePromise=null;
@@ -1684,7 +1734,7 @@ function loadOcrEngine(){
  return ocrEnginePromise;
 }
 $('ezfwCopy').onclick=()=>{const t=$('ezfwRaw').value;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).catch(()=>{$('ezfwRaw').select();});else $('ezfwRaw').select();};
-$('ofpFile').onchange=e=>{const file=e.target.files?.[0];if(file)importOFPImage(file);};
+$('ofpFile').onchange=e=>{const file=e.target.files?.[0];e.target.value='';if(file)importOFPImage(file);};
 async function importOFPImage(file){
  if(!file||!file.type.startsWith('image/')){$('ofpStatus').textContent='Die Zwischenablage enthält kein unterstütztes Bild.';return;}
  const token=++selectionToken;clearOFPResult();
@@ -1756,9 +1806,9 @@ async function importOFPImage(file){
      ? 'WARNUNG: EZFW aus OCR = '+values._ezfwOcr+'; TOW - TOF = '+values._ezfwCalculated+' kg. Der rechnerische Wert wird mit orange ? zur Kontrolle vorgeschlagen.'
      : 'EZFW-Prüfung: '+(values._ezfwCalculated===null?'TOW/TOF nicht zuverlässig erkannt.':values._ezfwOcr?'OCR und TOW-TOF: '+(Number(values._ezfwOcr)===values._ezfwCalculated?'stimmen überein.':'abweichend oder unvollständig.'):'EZFW nicht direkt erkannt.');
    $('ezfwRaw').value='FUEL PLAN CHECK:\n'+values._fuelPlanDiagnostic+'\n'+(values._noAltnDiagnostic||'')+'\n\nEZFW CHECK:\n'+check+'\n\nFULL PAGE (matching lines):\n'+(relevant(rawText)||'[keine passenden Zeilen]')+'\n\nCROP OCR (matching lines):\n'+(relevant(ezfwRetryText)||'[kein zweiter Durchlauf]')+'\n\nHEADER OCR (RLS retry):\n'+(rlsRetryText||'[kein zweiter Durchlauf]')+'\n\nFULL PAGE OCR (complete):\n'+rawText+'\n\nCROP OCR (complete, if run):\n'+ezfwRetryText;
-   showReview(values);
    const confidence=Math.round(result.data.confidence||0);
-   if(confidence<80){$('ofpRows').querySelectorAll('tr').forEach(tr=>{const inp=tr.querySelector('input');if(inp&&inp.value.trim())setOFPStatus(tr.lastElementChild,'problematic');});}
+   lowConfidence=confidence<80;
+   showReview(values);
    $('ofpStatus').textContent='OCR abgeschlossen (Gesamtkonfidenz '+confidence+' %). Bitte alle Werte anhand des OFP prüfen. Fehlende Werte bleiben leer.';
   }finally{await worker.terminate();}
  }catch(err){if(token!==selectionToken)return;clearReviewOnly();$('ofpStatus').textContent='OCR nicht möglich: '+String(err.message||err)+'. Prüfe die Internetverbindung beim ersten Laden.';}
@@ -1789,15 +1839,20 @@ document.addEventListener('paste',e=>{
 });
 
 $('ofpApply').onclick=()=>{if(!reviewReady){$('ofpStatus').textContent='Keine Ergebnisse des ausgewählten OFP vorhanden.';return;}
- const rows=[...$('ofpRows').querySelectorAll('input')];
- for(const input of rows){const id=input.dataset.id,raw=id==='relValue'||id==='tripTime'?input.value.trim():ofpDigits(input.value.trim()),target=$(id);if(!target)continue;
- target.classList.remove('ref-ocr-new','ref-ocr-old');
- if(!raw){target.classList.add('ref-ocr-old');continue;}
- if(id==='relValue'){if(!/^\d{1,3}$/.test(raw)){$('ofpStatus').textContent='Ungültige RLS-Nummer';return;}target.value='RLS '+Number(raw);continue;}
- if(id==='tripTime'){if(!/^\d{1,2}:\d{2}$/.test(raw)||Number(raw.split(':')[1])>59){$('ofpStatus').textContent='Ungültige Trip Time';return;}}
- else if(!/^\d{1,6}$/.test(raw)){$('ofpStatus').textContent='Ungültiger Wert: '+id;return;}
- target.value=raw;target.classList.add('ref-ocr-new');
+ const {draft,error,needsConfirmation}=reviewDraft();
+ if(error){$('ofpStatus').textContent=error;return;}
+ if(needsConfirmation && !$('ofpConfirm').checked){
+  $('ofpStatus').textContent='Bitte markierte Angaben prüfen und bestätigen.';
+  $('ofpConfirm').focus();
+  return;
  }
+ for(const [id] of fields){
+  const target=$(id),raw=draft[id];
+  target.value=id==='relValue' && raw?'RLS '+Number(raw):raw;
+  target.classList.remove('ref-ocr-old');
+  target.classList.toggle('ref-ocr-new',!!raw);
+ }
+ clearReviewOnly();
  // RTOW intentionally untouched.
  $('ofpModal').hidden=true;
  const body=$('referenceBody'),btn=$('referenceCollapseBtn');body.hidden=false;btn.setAttribute('aria-expanded','true');btn.setAttribute('aria-label','REFERENCE einklappen');
