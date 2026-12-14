@@ -618,7 +618,7 @@
 .overview-remf-pair::before{content:"}";position:absolute;left:86px;top:50%;transform:translateY(-50%) scaleY(2.15);font-family:Georgia,serif;font-size:25px;font-weight:400;line-height:1;color:#b9c3cc;pointer-events:none}
 .overview-remf-pair::after{content:none;position:absolute;left:110px;top:50%;transform:translateY(-50%);font-size:11px;color:#b9c3cc;white-space:nowrap;pointer-events:none}
 @media(max-width:430px){.overview-remf-pair::before{left:82px}.overview-remf-pair::after{left:105px;font-size:10px}}
-.overview-brace-note{position:absolute;left:110px;top:50%;transform:translateY(-50%);font-size:11px;color:#b9c3cc;white-space:nowrap;pointer-events:none}@media(max-width:430px){.overview-brace-note{left:105px;font-size:10px}}
+.overview-brace-note{position:absolute;left:110px;top:50%;transform:translateY(-50%);font-size:11px;color:#b9c3cc;white-space:nowrap;pointer-events:none}@media(max-width:430px){.overview-brace-note{left:105px;font-size:10px;white-space:normal;max-width:calc(100% - 261px)}}
 
 .remf-group{padding:12px 14px 14px;border-color:#273039;background:#151a1f}
 .remf-group .remaining-grid{margin:0 0 0 10px;width:calc(100% - 10px);gap:12px}
@@ -751,7 +751,7 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
 .ofp-import-source{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .ofp-import-source input[type=file]{flex:1 1 185px;min-width:0}
 .ofp-import-source button{flex:0 0 auto}
-</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.33.0 · Last update: 14.12.2026</div></div><div class="top-actions">
+</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.33.1 · Last update: 14.12.2026</div></div><div class="top-actions">
   <div class="rel-control">
     <button class="btn rel-btn" type="button" onclick="changeRel(-1)">&lt;</button>
     <input id="relValue" class="rel-input" type="text" value="RLS 1" readonly aria-label="Release">
@@ -821,7 +821,7 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
 
 <div class="card overview-card" id="overviewCard"><div class="section-collapse-heading"><h2>OVERVIEW<span class="ovrd-only"> · OVRD</span></h2><button type="button" class="remf-collapse-btn" id="overviewCollapseBtn" aria-expanded="true" aria-controls="overviewBody" aria-label="OVERVIEW einklappen"><span class="remf-chevron" aria-hidden="true">⌄</span></button></div><div id="overviewBody" class="section-collapse-body"><div class="overview-grid">
 <div class="overview-row normal-only"><span>Final Reserve</span><span>30</span><span class="overview-unit">min</span><span id="overviewFrFuel">0</span><span class="overview-unit">kg</span></div>
-<div id="overviewRemfBrace" class="overview-remf-pair normal-only"><span id="overviewBraceNote" class="overview-brace-note">Alternate + 0 min</span>
+<div id="overviewRemfBrace" class="overview-remf-pair normal-only"><span id="overviewBraceNote" class="overview-brace-note">—</span>
 <div class="overview-row"><span id="overviewGaLabel">G/A</span><span id="overviewGaTime">0</span><span class="overview-unit">min</span><span id="overviewGaFuel">0</span><span class="overview-unit">kg</span></div>
 <div class="overview-row"><span>HOLD</span><span id="overviewHoldTime">0</span><span class="overview-unit">min</span><span id="overviewHoldFuel">0</span><span class="overview-unit">kg</span></div>
 </div>
@@ -895,7 +895,7 @@ function parseWeight(value){
   const normalized=raw.replace(/[.,](?=\d{3}(?:\D|$))/g,'').replace(',','.');
   return parseFloat(normalized)||0;
 }
-const APP_VERSION='1.33.0'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
+const APP_VERSION='1.33.1'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
 const persistedInputIds=[
   'minBlock','tripTime','finalFuel','altFuel','ezfw','rtow',
   'gaTime','holdATime','holdBTime',
@@ -1142,7 +1142,8 @@ function calc(){
   $('bCard').classList.toggle('remf-selected',manual);
   $('bCard').classList.toggle('remf-altn-enabled',manual);
   const otherHold=useB?ha:hbT;
-  show('overviewBraceNote',known(otherHold)?(useB?'G/A + ':'Alternate + ')+rounded(otherHold)+' min':'—');
+  show('overviewBraceNote',alt===0 ? 'No ALTN planned' :
+    known(otherHold) ? (useB?'G/A + ':'Alternate + ')+rounded(otherHold)+' min' : '—');
   show('overviewGaLabel',useB?'ALTN':'G/A');
   show('overviewGaTime',rounded(useB?altT:ga));
   show('overviewGaFuel',fmt(useB?alt:gaF));

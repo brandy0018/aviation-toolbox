@@ -1,4 +1,4 @@
-Fuel Calculator v1.33.0 — Last update: 14.12.2026
+Fuel Calculator v1.33.1 — Last update: 14.12.2026
 
 Neu in 1.33.0 zeigt OVERVIEW unter Total die Differenz zu MIN BLOCK vor Weight Correction und APU.
 

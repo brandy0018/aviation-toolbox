@@ -71,9 +71,11 @@ test('SOLL Q02 R07 fehlendes Minimum entzieht WC und Block', async ({ page }) =>
 
 test('SOLL Q02 ALTN null ist bekannt, leer ist unbekannt', async ({ page }) => {
   await prepare(page, { finalFuel: 3000, altFuel: 0, gaTime: 5 });
-  await check(page, { remB: 3500 });
+  await check(page, { remB: 3500, overviewBraceNote: 'No ALTN planned' });
   await enter(page, { altFuel: '' });
-  await check(page, { remB: '—', remA: 3500 });
+  await check(page, { remB: '—', remA: 3500, overviewBraceNote: '—' });
+  await enter(page, { altFuel: 200 });
+  await check(page, { overviewBraceNote: 'Alternate + 3 min' });
 });
 
 test('SOLL Q05 A R13 Extra in beiden Richtungen nach Flusswechsel', async ({ page }) => {
