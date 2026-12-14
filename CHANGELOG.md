@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### 1.33.1 · 14.12.2026
+
+- OVERVIEW zeigt bei ALTN = 0 kg neben der Klammer «No ALTN planned» anstelle der Minutenangabe.
+
 ### 1.33.0 · 14.12.2026
 
 - Dezente Anzeige von Total − MIN BLOCK in OVERVIEW und Briefing, auch im Override. Die Berechnungen bleiben unverändert.
