@@ -761,7 +761,44 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
 .ofp-import-source{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .ofp-import-source input[type=file]{flex:1 1 185px;min-width:0}
 .ofp-import-source button{flex:0 0 auto}
-</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.34.0 · Last update: 14.12.2026</div></div><div class="top-actions">
+/* Fuel Components */
+#remfGroupBody{font-size:clamp(14px,2.2vw,17px)}
+#remfGroupBody h2{font-size:13px;margin:0}
+#remfGroupBody .remaining-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0 0;width:100%;gap:clamp(6px,2vw,16px)}
+#remfGroupBody .remaining-grid .card{padding:clamp(6px,1.8vw,14px);border-radius:11px;box-shadow:none}
+#remfGroupBody .card.remf-selected{background:#192e2a;border-color:#509a79}
+#remfGroupBody .remf-option-heading{flex-direction:row-reverse;justify-content:flex-end;margin:0;gap:6px;cursor:pointer;font-weight:600}
+#remfGroupBody input[type=checkbox]{accent-color:#7bd69f}
+#remfGroupBody .fuelrow{grid-template-columns:34% 20% 14% 25% 7%!important;gap:0;margin:0;min-height:33px}
+#remfGroupBody .fuelrow label{font-size:inherit}
+#remfGroupBody .fuelrow .unit{font-size:12px;padding-left:4px}
+#remfGroupBody .fuelrow input:not(#block):not([readonly]){background:#0d141a;color:#edf3f8;border:1px solid #485763;border-radius:7px;padding:9px 5px;font-size:16px;margin:2px 0}
+#remfGroupBody .info-time,#remfGroupBody .readonly,#remfGroupBody .remaining-grid input[readonly]:not(.override-locked){background:none;border:0;padding:0;min-height:0;color:inherit;font-size:inherit;text-align:right}
+#remfGroupBody .remaining-grid .fuelrow{grid-template-columns:30% 33% 37%!important;min-height:43px;font-size:clamp(13px,2vw,16px)}
+#remfGroupBody .remaining-grid .unit{display:none}
+#remfGroupBody .remaining-grid .rf-units{color:#aabcc7;font-size:12px;text-align:right;min-height:24px}
+#remfGroupBody .rf-units+.fuelrow{min-height:26px}
+#remfGroupBody .sum{border-top:1px solid #43525c;font-weight:bold;margin-top:4px;min-height:38px;padding:4px 0}
+#remfGroupBody .remaining-grid .sum{min-height:32px}
+#selectedCard summary{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;color:#80daa4;font-weight:bold;padding:11px 0;cursor:pointer}
+#selectedCard summary::-webkit-details-marker{display:none}
+#tripAddCard,#blockCard{border-top:1px solid #384650;padding-top:12px}
+#remfGroupBody .block-title-row{justify-content:space-between;margin:0 0 6px}
+#remfGroupBody .weight-line,#blockLabel{grid-column:1/4;flex-wrap:wrap}
+#remfGroupBody .weight-line~:empty,#remfGroupBody .block-fuel-row>span:empty{display:none}
+#remfGroupBody #block.override-edit{grid-column:3/5;font-size:18px!important;padding:8px 4px!important}
+.ovrd-active #remfGroupBody #blockLabel{grid-column:1/3}
+#remfGroupBody .fuelrow input.override-locked{margin:2px 0}
+#remfGroupBody #blockLabel,#remfGroupBody #block[readonly]{font-size:clamp(17px,3vw,20px)!important}
+#remfGroupBody #block[readonly]{border:none!important;text-decoration:underline double;text-underline-offset:2px;padding:0 0 6px!important}
+#remfGroupBody .block-fuel-row:has(.block-ok[readonly]) :is(#blockLabel,#block){color:#80daa4!important}
+@media(max-width:360px){
+  .remf-group{padding:6px}
+  #remfGroupBody .remaining-grid .fuelrow{font-size:12px}
+  #remfGroupBody .remf-option-heading{font-size:13px}
+  #remfGroupBody .fuelrow label{font-size:12px}
+}
+</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.35.0 · Last update: 14.12.2026</div></div><div class="top-actions">
   <div class="rel-control">
     <button class="btn rel-btn" type="button" onclick="changeRel(-1)">&lt;</button>
     <input id="relValue" class="rel-input" type="text" value="RLS 1" readonly aria-label="Release">
@@ -773,35 +810,37 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
   <button class="btn" type="button" onclick="resetAll()">Reset</button>
 </div></div>
 <div class="card"><div class="section-collapse-heading"><h2>REFERENCE</h2><button type="button" class="remf-collapse-btn" id="referenceCollapseBtn" aria-expanded="true" aria-controls="referenceBody" aria-label="REFERENCE einklappen"><span class="remf-chevron" aria-hidden="true">⌄</span></button></div><div id="referenceBody" class="section-collapse-body"><div class="reference-grid"><div class="refbox"><label>EZFW <span class="ref-max" id="mzfwLimit">(max. 239’950)</span></label><div class="refinput"><input id="ezfw" inputmode="decimal" placeholder="0"><span class="unit">kg</span></div></div><div class="refbox"><label>RTOW <span class="ref-max" id="mtowLimit">(max. 351’534)</span></label><div class="refinput"><input id="rtow" inputmode="decimal" placeholder="0"><span class="unit">kg</span></div></div><div class="refbox"><label>Taxi Fuel</label><div class="refinput"><input id="taxi" inputmode="decimal" placeholder="0"><span class="unit">kg</span></div></div><div class="refbox"><label>Trip Fuel</label><div class="refinput"><input id="tripFuel" inputmode="decimal" placeholder="0"><span class="unit">kg</span></div></div><div class="refbox"><label>Minimum Block</label><div class="refinput"><input id="minBlock" inputmode="decimal" placeholder="0"><span class="unit">kg</span></div></div><div class="refbox"><label>Trip Time</label><div class="refinput"><input id="tripTime" inputmode="numeric" placeholder="hh:mm"><span class="unit">hh:mm</span></div></div><div class="refbox"><label>FR</label><div class="refinput"><input id="finalFuel" inputmode="decimal" placeholder="0"><span class="unit">kg</span></div></div><div class="refbox"><label>ALTN</label><div class="refinput"><input id="altFuel" inputmode="decimal" placeholder="0"><span class="unit">kg</span></div></div></div></div></div>
-<section class="card remf-group" aria-label="Remaining Fuel"><div class="remf-group-heading"><h2>REMAINING FUEL</h2><button type="button" class="remf-collapse-btn" id="remfCollapseBtn" aria-expanded="true" aria-controls="remfGroupBody" aria-label="Remaining Fuel einklappen"><span class="remf-chevron" aria-hidden="true">⌄</span></button></div>
+<section class="card remf-group" aria-label="Fuel Components"><div class="remf-group-heading"><h2>FUEL COMPONENTS</h2><button type="button" class="remf-collapse-btn" id="remfCollapseBtn" aria-expanded="true" aria-controls="remfGroupBody" aria-label="Fuel Components einklappen"><span class="remf-chevron" aria-hidden="true">⌄</span></button></div>
 <div id="remfGroupBody">
+<h2>REMAINING FUEL</h2>
 <div class="remaining-grid">
-<div class="card" id="aCard"><div class="remf-option-heading"><h2>REMF · OPTION no ALTN</h2><input type="checkbox" id="noAltnBtn" aria-label="Option no ALTN aktivieren" checked></div>
+<div class="card" id="aCard"><label class="remf-option-heading">No ALTN<input type="checkbox" id="noAltnBtn" aria-label="Option no ALTN aktivieren" checked></label>
+<div class="fuelrow rf-units"><span></span><span>min</span><span>kg</span></div>
 <div class="fuelrow"><label>FR</label><div class="readonly">30</div><span class="unit">min</span><div class="readonly" id="finalCopyA">0</div><span class="unit">kg</span></div>
 <div class="fuelrow"><label>G/A</label><input id="gaTime" inputmode="decimal" placeholder="0"><span class="unit">min</span><div class="readonly" id="gaFuel">0</div><span class="unit">kg</span></div>
 <div class="fuelrow"><label>HOLD</label><input id="holdATime" inputmode="decimal" placeholder="0"><span class="unit">min</span><div class="readonly" id="holdAFuel">0</div><span class="unit">kg</span></div>
-<div class="fuelrow sum"><label>REMF no ALTN</label><div class="calc" id="remATime">30.0</div><span class="unit">min</span><div class="calc" id="remA">0</div><span class="unit">kg</span></div></div>
-<div class="card" id="bCard"><div class="remf-option-heading"><h2>REMF · OPTION with ALTN</h2><input type="checkbox" id="autoBtn" aria-label="Option with ALTN aktivieren"></div>
+<div class="fuelrow sum"><label>RF</label><div class="calc" id="remATime">30.0</div><span class="unit">min</span><div class="calc" id="remA">0</div><span class="unit">kg</span></div></div>
+<div class="card" id="bCard"><label class="remf-option-heading">With ALTN<input type="checkbox" id="autoBtn" aria-label="Option with ALTN aktivieren"></label>
+<div class="fuelrow rf-units"><span></span><span>min</span><span>kg</span></div>
 <div class="fuelrow"><label>FR</label><div class="readonly">30</div><span class="unit">min</span><div class="readonly" id="finalCopy">0</div><span class="unit">kg</span></div>
 <div class="fuelrow"><label>ALTN</label><div class="readonly" id="altTime">0.0</div><span class="unit">min</span><div class="readonly" id="altFuelCopy">0</div><span class="unit">kg</span></div>
 <div class="fuelrow"><label>HOLD</label><input id="holdBTime" class="computed-input" inputmode="decimal" placeholder="AUTO" readonly><span class="unit">min</span><input id="holdBFuel" class="computed-input" inputmode="decimal" placeholder="AUTO" readonly><span class="unit">kg</span></div>
-<div class="fuelrow sum"><label>REMF with ALTN</label><div class="calc" id="remBTime">30.0</div><span class="unit">min</span><div class="calc" id="remB">0</div><span class="unit">kg</span></div></div>
+<div class="fuelrow sum"><label>RF</label><div class="calc" id="remBTime">30.0</div><span class="unit">min</span><div class="calc" id="remB">0</div><span class="unit">kg</span></div></div>
 </div>
-<div class="card chosen" id="selectedCard"><h2>SELECTED</h2><div class="fuelrow"><label>REMF</label><div class="calc" id="remainingTime">30.0</div><span class="unit">min</span><div class="calc big" id="remaining">0</div><span class="unit">kg</span></div><div class="muted selected-lines">
-<div id="selectedPath">Option no ALTN selected</div>
+<details id="selectedCard">
+<summary><span id="selectedPath">Selected · —</span><span><span id="remainingTime">—</span> min &nbsp; · &nbsp; <span id="remaining">—</span> kg</span></summary>
+<div class="muted selected-lines">
 <div id="selectedNoAltn">RF = FR + G/A + 0.0 min</div>
 <div id="selectedAltn">RF = FR + ALTN + 0.0 min</div>
-</div></div>
-</div>
-</section>
-<div class="card" id="tripAddCard"><div class="section-collapse-heading"><h2>TRIP & ADDITIONS</h2><button type="button" class="remf-collapse-btn" id="tripAddCollapseBtn" aria-expanded="true" aria-controls="tripAddBody" aria-label="TRIP & ADDITIONS einklappen"><span class="remf-chevron" aria-hidden="true">⌄</span></button></div><div id="tripAddBody" class="section-collapse-body">
+</div></details>
+<div id="tripAddCard"><div class="section-collapse-heading"><h2>TRIP & ADDITIONS</h2></div><div id="tripAddBody" class="section-collapse-body">
 <div class="fuelrow single"><label>Taxi</label><div></div><span class="unit"></span><div class="readonly" id="taxiRead">0</div><span class="unit">kg</span></div>
 <div class="fuelrow"><label>Trip</label><div class="info-time" id="tripTimeRead">00:00</div><span class="unit">hh:mm</span><div class="readonly" id="tripFuelRead">0</div><span class="unit">kg</span></div>
 <div class="fuelrow"><label>Contingency</label><div class="info-time" id="contTimeRead">≈ 0</div><span class="unit">min</span><input id="contFuel" inputmode="decimal" placeholder="0"><span class="unit">kg</span></div>
-<div class="fuelrow"><label>HighSpeed</label><div class="info-time" id="hsTime">≈ 0.0</div><span class="unit">min</span><input id="hsFuel" inputmode="decimal" placeholder="0"><span class="unit">kg</span></div>
+<div class="fuelrow"><label>High Speed</label><div class="info-time" id="hsTime">≈ 0.0</div><span class="unit">min</span><input id="hsFuel" inputmode="decimal" placeholder="0"><span class="unit">kg</span></div>
 <div class="fuelrow"><label>Extra</label><input id="extraTime" inputmode="decimal" placeholder="0"><span class="unit">min</span><input id="extraFuel" inputmode="decimal" placeholder="0"><span class="unit">kg</span></div>
 <div class="fuelrow sum"><label>Total</label><span></span><span></span><div class="calc big" id="total">0</div><span class="unit">kg</span></div></div></div>
-<div class="card" id="blockCard"><div class="block-title-row"><h2>BLOCK</h2><button class="btn override-btn" id="overrideBtn" type="button">OVRD OFF</button><button type="button" class="remf-collapse-btn" id="blockCollapseBtn" aria-expanded="true" aria-controls="blockBody" aria-label="BLOCK einklappen"><span class="remf-chevron" aria-hidden="true">⌄</span></button></div><div id="blockBody" class="section-collapse-body">
+<div id="blockCard"><div class="block-title-row"><h2>BLOCK</h2><button class="btn override-btn" id="overrideBtn" type="button">OVRD OFF</button></div><div id="blockBody" class="section-collapse-body">
 <div class="fuelrow single"><div class="weight-line"><label>Weight Correction</label><span class="weight-delta" id="weightDelta">(Δ 0)</span></div><div></div><span></span><div class="calc" id="weight">0</div><span class="unit">kg</span></div>
 <div class="fuelrow"><label>APU</label><div class="info-time" id="apuTimeRead">00:00</div><span class="unit">hh:mm</span><input id="apuFuel" inputmode="decimal" placeholder="0"><span class="unit">kg</span></div>
 <div class="fuelrow"><label for="deIceFuel">DeIce</label><span></span><span></span><input id="deIceFuel" inputmode="decimal" placeholder="0"><span class="unit">kg</span></div>
@@ -829,6 +868,7 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
   <div><span class="rf-label">RF @ DEST:</span><span class="rf-value" id="blockSelectedRem">0</span><span class="rf-unit">kg</span></div>
 </div>
 <div id="check" class="status"></div></div></div>
+</div></section>
 
 <div class="card overview-card" id="overviewCard"><div class="section-collapse-heading"><h2>OVERVIEW<span class="ovrd-only"> · OVRD</span></h2><button type="button" class="remf-collapse-btn" id="overviewCollapseBtn" aria-expanded="true" aria-controls="overviewBody" aria-label="OVERVIEW einklappen"><span class="remf-chevron" aria-hidden="true">⌄</span></button></div><div id="overviewBody" class="section-collapse-body"><div class="overview-grid">
 <div class="overview-row normal-only"><span>Final Reserve</span><span>30</span><span class="overview-unit">min</span><span id="overviewFrFuel">0</span><span class="overview-unit">kg</span></div>
@@ -907,7 +947,7 @@ function parseWeight(value){
   const normalized=raw.replace(/[.,](?=\d{3}(?:\D|$))/g,'').replace(',','.');
   return parseFloat(normalized)||0;
 }
-const APP_VERSION='1.34.0'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
+const APP_VERSION='1.35.0'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
 const persistedInputIds=[
   'minBlock','tripTime','finalFuel','altFuel','ezfw','rtow',
   'gaTime','holdATime','holdBTime',
@@ -1145,12 +1185,12 @@ function calc(){
   const rem=pending?NaN:useB?rb:ra,remT=pending?NaN:useB?rbT:raT;
   show('remaining',fmt(rem));
   show('remainingTime',rounded(remT));
-  show('selectedPath',!known(rem)?'—':useB?'Option with ALTN selected':'Option no ALTN selected');
+  show('selectedPath','Selected · '+(!known(rem)?'—':useB?'With ALTN':'No ALTN'));
   const eqNoAltnMin=f>0?Math.max(0,(rem-f-gaF)/flow):NaN;
   const eqAltnMin=f>0?Math.max(0,(rem-f-alt)/flow):NaN;
   show('selectedNoAltn',known(eqNoAltnMin)?'RF = FR + G/A + '+rounded(eqNoAltnMin)+' min':'—');
   show('selectedAltn',known(eqAltnMin)?'RF = FR + ALTN + '+rounded(eqAltnMin)+' min':'—');
-  $('aCard').classList.toggle('remf-selected',!manual);
+  $('aCard').classList.toggle('remf-selected',$('noAltnBtn').checked);
   $('bCard').classList.toggle('remf-selected',manual);
   $('bCard').classList.toggle('remf-altn-enabled',manual);
   const otherHold=useB?ha:hbT;
@@ -1434,9 +1474,7 @@ document.addEventListener('click',e=>{
 (function(){
   const sections=[
     ['referenceCollapseBtn','referenceBody','REFERENCE'],
-    ['remfCollapseBtn','remfGroupBody','Remaining Fuel'],
-    ['tripAddCollapseBtn','tripAddBody','TRIP & ADDITIONS'],
-    ['blockCollapseBtn','blockBody','BLOCK'],
+    ['remfCollapseBtn','remfGroupBody','Fuel Components'],
     ['overviewCollapseBtn','overviewBody','OVERVIEW'],
     ['massPerfCollapseBtn','massPerfBody','MASS & PERFORMANCE']
   ];

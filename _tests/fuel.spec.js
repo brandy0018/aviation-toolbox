@@ -359,3 +359,20 @@ test('DeIce erhöht Block und ETOW ohne WC oder Taxi-Gutschrift und bleibt im Ov
   await prepare(page);
   await check(page, { overviewDeIceFuel: 0 });
 });
+
+test('Fuel Components öffnet alle drei Bereiche gemeinsam und zeigt beide RF-Optionen nebeneinander', async ({ page }) => {
+  await page.click('#remfCollapseBtn');
+  for (const width of [320, 375, 768]) {
+    await page.setViewportSize({ width, height: 850 });
+    const a = await page.locator('#aCard').boundingBox();
+    const b = await page.locator('#bCard').boundingBox();
+    expect(b.y).toBe(a.y);
+    expect(b.x).toBeGreaterThan(a.x + a.width);
+    expect(b.x + b.width).toBeLessThanOrEqual(width);
+  }
+  await page.click('#selectedCard summary');
+  await expect(page.locator('#selectedAltn')).toBeVisible();
+  for (const id of ['gaTime', 'extraFuel', 'deIceFuel']) await expect(page.locator('#' + id)).toBeVisible();
+  await page.click('#remfCollapseBtn');
+  for (const id of ['gaTime', 'extraFuel', 'deIceFuel']) await expect(page.locator('#' + id)).toBeHidden();
+});

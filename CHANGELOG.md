@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### 1.35.0 · 14.12.2026
+
+- FUEL COMPONENTS fasst REMAINING FUEL, TRIP & ADDITIONS und BLOCK zusammen. Beide RF-Optionen stehen auch auf dem iPhone nebeneinander. Die Zeile Selected zeigt auf Wunsch die beiden Vergleichsrechnungen.
+
 ### 1.34.0 · 14.12.2026
 
 - DeIce in BLOCK und OVERVIEW nach APU ergänzt. Der Zuschlag erhöht den berechneten Block ohne Einfluss auf Weight Correction oder Taxi Fuel.
