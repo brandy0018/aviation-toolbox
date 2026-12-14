@@ -342,3 +342,20 @@ test('OVERVIEW zeigt Total minus MIN BLOCK vor WC und APU', async ({ page }) => 
   await enter(page, { minBlock: '' });
   await check(page, { overviewMinDelta: '—' });
 });
+
+test('DeIce erhöht Block und ETOW ohne WC oder Taxi-Gutschrift und bleibt im Override erhalten', async ({ page }) => {
+  await prepare(page, { ...trip, minBlock: 53500, finalFuel: 3000, altFuel: 0,
+    taxi: 500, apuFuel: 100, ezfw: 220000, rtow: 300000 });
+  await check(page, { block: 66400, overviewDeIceFuel: 0 });
+  await enter(page, { deIceFuel: 300 });
+  await check(page, { total: 63500, weight: 2800, taxi: 500, block: 66700,
+    overviewDeIceFuel: 300, etow: 286200, lzfw: 233800 });
+  await page.click('#overrideBtn');
+  await enter(page, { manualRf: 3000, ovrdCont: 0, block: 67000 });
+  await page.reload();
+  await expect(page.locator('#deIceFuel')).not.toBeEditable();
+  await check(page, { deIceFuel: 300, calculatedBlockFuel: 66700, blockDelta: '+300',
+    block: 67000, etow: 286500, lzfw: 233500 });
+  await prepare(page);
+  await check(page, { overviewDeIceFuel: 0 });
+});
