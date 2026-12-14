@@ -741,7 +741,7 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
 .ofp-import-source{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .ofp-import-source input[type=file]{flex:1 1 185px;min-width:0}
 .ofp-import-source button{flex:0 0 auto}
-</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.32.7 · Last update: 13.12.2026</div></div><div class="top-actions">
+</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.32.8 · Last update: 14.12.2026</div></div><div class="top-actions">
   <div class="rel-control">
     <button class="btn rel-btn" type="button" onclick="changeRel(-1)">&lt;</button>
     <input id="relValue" class="rel-input" type="text" value="RLS 1" readonly aria-label="Release">
@@ -877,7 +877,7 @@ function parseWeight(value){
   const normalized=raw.replace(/[.,](?=\d{3}(?:\D|$))/g,'').replace(',','.');
   return parseFloat(normalized)||0;
 }
-const APP_VERSION='1.32.7'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
+const APP_VERSION='1.32.8'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
 const persistedInputIds=[
   'minBlock','tripTime','finalFuel','altFuel','ezfw','rtow',
   'gaTime','holdATime','holdBTime',
@@ -887,7 +887,7 @@ const persistedInputIds=[
 
 function saveState(){
   try{
-    const state={overrideMode,holdBMode,ovrdRfSource,ovrdAddSource,values:{}};
+    const state={overrideMode,holdBMode,extraSource,ovrdRfSource,ovrdAddSource,legacyRates,holdMinutes,values:{}};
     persistedInputIds.forEach(id=>{
       const el=$(id);
       if(el) state.values[id]=el.value;
@@ -909,8 +909,14 @@ function loadState(){
     }
     overrideMode=!!state.overrideMode;
     holdBMode=['manual','noAltn'].includes(state.holdBMode)?state.holdBMode:'auto';
-    ovrdRfSource=state.ovrdRfSource || null;
-    ovrdAddSource=state.ovrdAddSource || null;
+    legacyRates={...state.legacyRates};
+    extraSource=restoreSource(state.extraSource,'extraTime','extraFuel',tripFlow());
+    ovrdAddSource=restoreSource(state.ovrdAddSource,'ovrdAddTime','ovrdCont',tripFlow());
+    ovrdRfSource=restoreSource(state.ovrdRfSource,'manualRt','manualRf',required('finalFuel')/30);
+    for(const id of ['holdATime','holdBTime']){
+      const minutes=state.holdMinutes?.[id];
+      if(Number.isFinite(minutes))holdMinutes[id]=minutes;
+    }
     return true;
   }catch(e){
     return false;
@@ -978,22 +984,29 @@ function tripFlow(){
   return time ? required('tripFuel')/time : NaN;
 }
 
-// Only invalidate/restore the counterpart when the flow disappears/returns.
-// A change between two usable rates remains outside Q02.
-let extraSource=null;
-function syncExtra(rate,edited){
-  if(edited) extraSource=$(edited).value.trim() ? edited : null;
-  if(!extraSource){
-    if(edited) derived(edited==='extraTime'?'extraFuel':'extraTime',NaN);
-    return;
+// A legacy pair with two values has no known direction. Keep its original
+// rate until a change, then require an edit even if that rate returns.
+let extraSource=null, legacyRates={}, holdMinutes={};
+function restoreSource(saved,timeId,fuelId,rate){
+  const time=$(timeId).value.trim(), fuel=$(fuelId).value.trim();
+  if(!time || !fuel)return time?'time':fuel?'fuel':null;
+  if(saved==='time' || saved==='fuel')return saved;
+  if(!(fuelId in legacyRates))legacyRates[fuelId]=rate || null;
+  return null;
+}
+function legacyBlocked(fuelId,source,rate){
+  if(source || !$(fuelId).value){
+    delete legacyRates[fuelId];
+    return false;
   }
-  const fromTime=extraSource==='extraTime';
-  const target=fromTime?'extraFuel':'extraTime';
-  if(!rate) derived(target,NaN);
-  else if(edited || !$(target).value){
-    const value=required(extraSource);
-    derived(target,Math.round(fromTime ? value*rate : value/rate));
-  }
+  if(!rate || legacyRates[fuelId]!==rate)legacyRates[fuelId]=null;
+  return legacyRates[fuelId]===null;
+}
+function syncExtra(rate){
+  if(!extraSource)return;
+  const fromTime=extraSource==='time';
+  const value=required(fromTime?'extraTime':'extraFuel');
+  derived(fromTime?'extraFuel':'extraTime',rate ? Math.round(fromTime?value*rate:value/rate) : NaN);
 }
 function showBalance(key,balance){
   const row=$(key+'BalanceRow'),mark=$(key+'BalanceMark');
@@ -1056,10 +1069,10 @@ function calc(){
   const f=required('finalFuel'),flow=f/30,alt=required('altFuel');
   const ga=num('gaTime'),gaF=ga*flow,altT=f ? alt/f*30 : NaN;
   const manual=holdBMode==='manual';
-  let ha=num('holdATime'),haF=ha*flow,ra=f+gaF+haF;
+  let ha=holdMinutes.holdATime ?? num('holdATime'),haF=ha*flow,ra=f+gaF+haF;
   let hbF,hbT;
   if(manual){
-    hbT=num('holdBTime');
+    hbT=holdMinutes.holdBTime ?? num('holdBTime');
     hbF=hbT*flow;
   }else{
     hbF=Math.max(0,ra-f-alt);
@@ -1069,12 +1082,14 @@ function calc(){
   derived('holdBFuel',Math.round(hbF));
   const rb=f+alt+hbF,rbT=30+altT+hbT;
   if(manual){
-    // Preserve the existing whole-minute HOLD calculation.
-    ha=flow ? Math.round(Math.max(0,rb-f-gaF)/flow) : NaN;
+    ha=flow ? Math.max(0,rb-f-gaF)/flow : NaN;
     haF=ha*flow;
     ra=f+gaF+haF;
-    derived('holdATime',ha);
+    derived('holdATime',Math.round(ha));
   }
+  // Keep exact minutes across switches and reloads. Only an input event
+  // replaces them with the displayed value.
+  holdMinutes={holdATime:known(ha)?ha:null,holdBTime:known(hbT)?hbT:null};
   const raT=30+ga+ha;
   show('finalCopy',fmt(f));
   show('finalCopyA',fmt(f));
@@ -1117,8 +1132,8 @@ function calc(){
   syncExtra(rate);
   const cont=num('contFuel'),hs=num('hsFuel'),apu=num('apuFuel');
   // Preserve both legacy fields without guessing which one was entered.
-  const ambiguousExtra=!rate && !extraSource && $('extraTime').value && $('extraFuel').value;
-  const extra=ambiguousExtra ? NaN : extraSource==='extraTime' ? required('extraFuel') : num('extraFuel');
+  const ambiguousExtra=legacyBlocked('extraFuel',extraSource,rate);
+  const extra=ambiguousExtra ? NaN : extraSource==='time' ? required('extraFuel') : num('extraFuel');
   const contTime=rate ? rounded(cont/rate) : '—';
   const tripTime=$('tripTime').value.trim() || '—';
   show('taxiRead',fmt(taxi));
@@ -1147,8 +1162,10 @@ function calc(){
   show('overviewBlockFuel',fmt(block));
   showMass(block,taxi);
   show('weightDelta',known(total-mb)?'(Δ '+fmt(total-mb)+' kg)':'—');
-  const rf=overrideMode ? required('manualRf') : rem;
-  const additions=overrideMode ? required('ovrdCont') : cont+hs+extra;
+  const manualRf=legacyBlocked('manualRf',ovrdRfSource,flow) ? NaN : required('manualRf');
+  const manualAdd=legacyBlocked('ovrdCont',ovrdAddSource,rate) ? NaN : required('ovrdCont');
+  const rf=overrideMode ? manualRf : rem;
+  const additions=overrideMode ? manualAdd : cont+hs+extra;
   const activeWc=overrideMode ? Math.max(0,((taxi+trip+rf+additions-mb)/1000)*280) : normalWc;
   show('weight',fmt(activeWc));
   show('overviewWeightCorrection',fmt(activeWc));
@@ -1213,8 +1230,17 @@ function setOverrideMode(on){
 }
 
 function pair(fuelId,timeId,rateFromTrip=false,fixedRate=0){$(fuelId).addEventListener('input',()=>{if(syncing)return;let rate=rateFromTrip?(mins($('tripTime').value)?num('tripFuel')/mins($('tripTime').value):0):fixedRate;syncing=true;$(timeId).value=rate&&num(fuelId)?hhmm(num(fuelId)/rate):'';syncing=false;calc()});$(timeId).addEventListener('input',()=>{if(syncing)return;let rate=rateFromTrip?(mins($('tripTime').value)?num('tripFuel')/mins($('tripTime').value):0):fixedRate;syncing=true;$(fuelId).value=rate&&mins($(timeId).value)?Math.round(mins($(timeId).value)*rate):'';syncing=false;calc()})}
-['minBlock','finalFuel','gaTime','holdATime','altFuel','taxi','tripFuel','tripTime','hsFuel','ezfw','rtow','contFuel','apuFuel'].forEach(id=>$(id)?.addEventListener('input',calc));
-['finalFuel','altFuel','taxi','tripFuel','hsFuel','contFuel','extraFuel','apuFuel'].forEach(id=>$(id)?.addEventListener('blur',()=>{formatNumericInput($(id));calc()}));$('minBlock').addEventListener('blur',()=>{if(num('minBlock')>154229){$('minBlock').value=fmt(154229);flashLimit('minBlock');calc()}else{formatNumericInput($('minBlock'));calc()}});$('ezfw').addEventListener('blur',()=>validateReferenceLimit('ezfw',239950,'mzfwLimit'));$('rtow').addEventListener('blur',()=>validateReferenceLimit('rtow',351534,'mtowLimit'));$('tripTime').addEventListener('blur',()=>{let v=formatTripTimeInput($('tripTime').value);$('tripTime').value=v;calc()});$('holdBTime').addEventListener('input',()=>{if(!syncing&&holdBMode==='manual'){calc()}});$('noAltnBtn').onchange=()=>{if(overrideMode){applyHoldBMode();return;}holdBMode=$('noAltnBtn').checked && !known(required('altFuel'))?'noAltn':'auto';applyHoldBMode();calc();saveState()};$('autoBtn').onchange=()=>{if(overrideMode)return;
+for(const id of ['holdATime','holdBTime']){
+  $(id).addEventListener('input',()=>{
+    holdMinutes[id]=num(id);
+    calc();
+  });
+  $(id).addEventListener('blur',()=>{
+    if($(id).value.trim() && known(holdMinutes[id]))$(id).value=rounded(holdMinutes[id]);
+  });
+}
+['minBlock','finalFuel','gaTime','altFuel','taxi','tripFuel','tripTime','hsFuel','ezfw','rtow','contFuel','apuFuel'].forEach(id=>$(id)?.addEventListener('input',calc));
+['finalFuel','altFuel','taxi','tripFuel','hsFuel','contFuel','extraFuel','apuFuel'].forEach(id=>$(id)?.addEventListener('blur',()=>{formatNumericInput($(id));calc()}));$('minBlock').addEventListener('blur',()=>{if(num('minBlock')>154229){$('minBlock').value=fmt(154229);flashLimit('minBlock');calc()}else{formatNumericInput($('minBlock'));calc()}});$('ezfw').addEventListener('blur',()=>validateReferenceLimit('ezfw',239950,'mzfwLimit'));$('rtow').addEventListener('blur',()=>validateReferenceLimit('rtow',351534,'mtowLimit'));$('tripTime').addEventListener('blur',()=>{let v=formatTripTimeInput($('tripTime').value);$('tripTime').value=v;calc()});$('noAltnBtn').onchange=()=>{if(overrideMode){applyHoldBMode();return;}holdBMode=$('noAltnBtn').checked && !known(required('altFuel'))?'noAltn':'auto';applyHoldBMode();calc();saveState()};$('autoBtn').onchange=()=>{if(overrideMode)return;
 if(holdBMode!=='manual'){
   holdBMode='manual';
 }else{
@@ -1257,7 +1283,11 @@ $('manualRf').addEventListener('blur',()=>{
 
 for(const id of ['extraFuel','extraTime']){
   $(id).addEventListener('input',()=>{
-    syncExtra(tripFlow(),id);
+    extraSource=id==='extraTime'?'time':'fuel';
+    if(!$(id).value.trim()){
+      extraSource=null;
+      derived(id==='extraTime'?'extraFuel':'extraTime',NaN);
+    }
     calc();
   });
 }
@@ -1269,6 +1299,7 @@ function applyHoldBMode(){let manual=holdBMode==='manual';$('gaTime').readOnly=o
   saveState();
 }
 function loadTestValues(){
+  holdMinutes={};legacyRates={};
   overrideMode=false;
   ovrdRfSource=null;
   ovrdAddSource=null;
@@ -1288,7 +1319,7 @@ function loadTestValues(){
   $('tripFuel').value='75’500';
   $('contFuel').value='1’200';
   $('hsFuel').value='500';
-  extraSource='extraTime';
+  extraSource='time';
   $('extraTime').value='5';
 
   /* Extra Fuel is derived from 5 min using the existing Trip Fuel Flow logic. */
@@ -1301,7 +1332,7 @@ function loadTestValues(){
   calc();
   saveState();
 }
-function resetAll(){extraSource=null;clearSavedState();overrideMode=false;ovrdRfSource=null;ovrdAddSource=null;document.querySelectorAll('.ref-ocr-new,.ref-ocr-old').forEach(x=>x.classList.remove('ref-ocr-new','ref-ocr-old'));document.querySelectorAll('input:not([type=checkbox])').forEach(x=>x.value='');
+function resetAll(){holdMinutes={};legacyRates={};extraSource=null;clearSavedState();overrideMode=false;ovrdRfSource=null;ovrdAddSource=null;document.querySelectorAll('.ref-ocr-new,.ref-ocr-old').forEach(x=>x.classList.remove('ref-ocr-new','ref-ocr-old'));document.querySelectorAll('input:not([type=checkbox])').forEach(x=>x.value='');
   $('relValue').value='RLS 1';holdBMode='auto';applyHoldBMode();applyOverrideVisuals();calc();
   if(window.setFuelSections)window.setFuelSections(['referenceBody']);
   document.querySelectorAll('input:not([type=checkbox])').forEach(el=>{el.classList.remove('reset-flash');void el.offsetWidth;el.classList.add('reset-flash')});
@@ -1344,10 +1375,7 @@ document.addEventListener('click',event=>{
 
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');
 
-// With both fields stored, the original Extra source is unknown (Q05).
 loadState();
-if($('extraFuel').value && !$('extraTime').value) extraSource='extraFuel';
-if($('extraTime').value && !$('extraFuel').value) extraSource='extraTime';
 applyHoldBMode();
 applyOverrideVisuals();
 calc();

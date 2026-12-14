@@ -84,7 +84,7 @@ Wirksames RTOW = min(positives RTOW, MTOW), bei fehlendem oder nicht positivem W
 
 RF A und B je 8’133 kg, Extra 563 kg, Total 86’396 kg, WC 1’791 kg, **Block 88’187 kg**. RF bei Start 10’396 kg, ETOW 309’909 kg, LZFW 239’950 kg. ZFW-Reserve 17’728 kg, TOW-Reserve 30’091 kg.
 
-## Verbindliches Soll nach 1.32.4 · Q01 seit 1.32.5 umgesetzt, Q02 seit 1.32.6 umgesetzt, Q03 seit 1.32.7 umgesetzt, Q04–Q05 offen
+## Verbindliches Soll nach 1.32.4 · Q01 seit 1.32.5 umgesetzt, Q02 seit 1.32.6 umgesetzt, Q03 seit 1.32.7 umgesetzt, Q05 seit 1.32.8 umgesetzt, Q04 offen
 
 ### Q01 · LZFW im Normal- und Override-Modus
 
@@ -111,7 +111,7 @@ Bei fehlendem Trip-Fluss bleibt direkt eingegebenes Extra Fuel in kg verwendbar.
 
 - Ohne ALTN bleibt Option A bei vollständigen eigenen Eingängen verfügbar. Die Automatik benötigt beide Optionen zum Vergleich. Bis dahin bleiben RF und berechneter Block offen. Eine bewusste Auswahl von «OPTION no ALTN» erlaubt die Verwendung von A. Sobald ALTN wieder vorliegt, gilt wieder der automatische Vergleich.
 - Im Override bleiben der manuelle Block und die daraus berechenbaren Massen unabhängig von RF und Additions. RF am Ziel benötigt manuelles RF, RF beim Start und WC benötigen zusätzlich manuelle Additions. Explizite 0 kg sind gültig. Die Umstellung der übrigen OVERVIEW-Quellen bleibt Q04 vorbehalten.
-- Enthalten Altdaten beide Extra-Werte ohne bekannte Quelle, bleiben beide gespeichert. Ohne Trip-Fluss sind sie von der Berechnung ausgeschlossen. Die endgültige Quellenregel folgt mit Q05 A.
+- Enthalten Altdaten beide Extra-Werte ohne bekannte Quelle, bleiben beide gespeichert. Ohne Trip-Fluss sind sie von der Berechnung ausgeschlossen. Für Flusswechsel gilt Q05 A.
 
 ### Q04 · Aktiver Override
 
@@ -123,8 +123,10 @@ Der manuelle Block führt in MASS & PERFORMANCE, Minimum-Block- und Tankkapazit�
 
 Bei geändertem Trip-Fluss q bleibt die zuletzt manuell bearbeitete Grösse konstant. Führt Extra Time, folgt Extra Fuel aus Zeit × q. Führt Extra Fuel, folgt Extra Time aus Fuel / q bei nutzbarem q. Automatische Neuberechnung wechselt die Führung nicht. Dasselbe gilt paarweise für OVRD Additions mit q und OVRD RT/RF mit FR / 30 bei Änderung der jeweiligen Grundlage. Führung je Paar in LocalStorage speichern und bestehende Daten möglichst kompatibel laden.
 
+Seit 1.32.8 speichert die App die Quelle je Paar unter dem bisherigen LocalStorage-Schlüssel. Bei Altdaten führt ein einzelner Wert, auch eine explizite Null. Bei zwei leeren Feldern gibt es keine Führung. Liegen beide Werte ohne Quelle vor, bleiben sie bei unverändertem nutzbarem Fluss gültig. Ändert sich dieser oder fehlt er, bleiben die Werte sichtbar und gespeichert, aber die abhängigen Ergebnisse bis zur nächsten manuellen Eingabe gesperrt. Das gilt auch nach Rückkehr zum ursprünglichen Fluss und nach einem Neustart.
+
 ### Q05 B · Remaining-Fuel-Wechsel
 
 Q05 A regelt die Synchronisierung und die führende Eingabe je Wertepaar. Q05 B betrifft ausschliesslich Rechengenauigkeit und Rundung beim Wechsel der Remaining-Fuel-Optionen. Die Rundungsregeln aller anderen Berechnungen bleiben unverändert. Weitergehende Änderungen erfordern eine ausdrückliche fachliche Entscheidung des Projektinhabers.
 
-Beim Optionswechsel intern mit voller Rechengenauigkeit arbeiten. Fuel auf ganze kg und Zeiten auf ganze Minuten gerundet anzeigen. Nur eine manuelle Änderung darf einen gerundeten Anzeigewert zur neuen Eingabe machen. Wiederholte Wechsel dürfen keine Rundungsfehler anhäufen. Die Auswahl bleibt unverändert (manuell B, automatisch B nur bei B > A, sonst A).
+Die App speichert die ungerundeten HOLD-Minuten beider Optionen zusammen mit Modus und Referenzwerten für den Neustart. Beim Optionswechsel intern mit voller Rechengenauigkeit arbeiten. Fuel auf ganze kg und Zeiten auf ganze Minuten gerundet anzeigen. Nur eine manuelle Änderung darf einen gerundeten Anzeigewert zur neuen Eingabe machen. Wiederholte Wechsel dürfen keine Rundungsfehler anhäufen. Die Auswahl bleibt unverändert (manuell B, automatisch B nur bei B > A, sonst A).

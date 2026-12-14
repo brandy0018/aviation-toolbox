@@ -1,4 +1,6 @@
-Fuel Calculator v1.32.7 — Last update: 13.12.2026
+Fuel Calculator v1.32.8 — Last update: 14.12.2026
+
+Neu in 1.32.8 bleiben die zuletzt bearbeitete Seite der Zeit-/Fuel-Paare und die genaue HOLD-Zeit nach einem Neustart erhalten. Bei alten Wertepaaren mit unbekannter Quelle nach einem Flusswechsel Zeit oder Fuel erneut eingeben.
 
 Neu in 1.32.7 wird der OFP-Entwurf vor der gemeinsamen Übernahme vollständig geprüft. Antippen eines Altwerts kopiert ihn nach Neu. Leere Felder löschen nach Bestätigung den bisherigen Wert.
 

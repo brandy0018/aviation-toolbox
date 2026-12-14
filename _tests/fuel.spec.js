@@ -220,10 +220,69 @@ test('Q02 fehlende OVRD-Komponenten bei vollständigen Normalwerten', async ({ p
 test('Q02 Extra-Altdaten ohne Quelle bleiben ohne Fluss aus den Summen', async ({ page }) => {
   await prepare(page, { ...complete, extraTime: 5 });
   await expect.poll(() => page.evaluate(k => JSON.parse(localStorage.getItem(k))?.values.extraFuel, key)).toBe('500');
+  // Recreate a 1.32.7 snapshot without source metadata.
+  await page.evaluate(k => {
+    const state = JSON.parse(localStorage.getItem(k));
+    delete state.extraSource;
+    delete state.legacyRates;
+    localStorage.setItem(k, JSON.stringify(state));
+  }, key);
   await page.reload();
   await page.click('#expandAllBtn');
   await enter(page, { tripTime: '' });
   await check(page, { overviewExtraTime: '—', overviewExtraFuel: '—', total: '—', block: '—' });
   await page.reload();
   await check(page, { extraTime: 5, extraFuel: 500, block: '—' });
+});
+
+test('Q05 A Altbestand bleibt nach Flusswechsel bis zur manuellen Wahl gesperrt', async ({ page }) => {
+  await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ values: {
+    tripFuel: '60000', tripTime: '10:00', extraTime: '5', extraFuel: '500',
+  } })), key);
+  await page.reload();
+  await page.click('#expandAllBtn');
+  await check(page, { overviewExtraFuel: 500 });
+  await enter(page, { tripFuel: 72000 });
+  await check(page, { extraTime: 5, extraFuel: 500, overviewExtraFuel: '—' });
+  await enter(page, { tripFuel: 60000 });
+  await check(page, { overviewExtraFuel: '—' });
+  await enter(page, { extraFuel: 600 });
+  await page.reload();
+  await page.click('#expandAllBtn');
+  await enter(page, { tripFuel: 72000 });
+  await check(page, { extraTime: 5, extraFuel: 600, overviewExtraFuel: 600 });
+});
+
+test('Q05 A beide OVRD-Paare behalten die Führung nach Reload', async ({ page }) => {
+  await prepare(page, complete);
+  await page.click('#overrideBtn');
+  await enter(page, { ovrdAddTime: 5, manualRt: 50 });
+  await page.reload();
+  await page.click('#expandAllBtn');
+  await enter(page, { tripFuel: 72000, finalFuel: 3600 });
+  await check(page, { ovrdCont: 600, manualRf: 6000, blockDepartureRem: 6600 });
+  await enter(page, { ovrdCont: 600, manualRf: 6000 });
+  await page.reload();
+  await page.click('#expandAllBtn');
+  await enter(page, { tripFuel: 60000, finalFuel: 3000 });
+  await check(page, { ovrdAddTime: 6, manualRt: 60, blockDepartureRem: 6600 });
+});
+
+test('Q05 B exaktes HOLD nach Reload bis zur manuellen Eingabe', async ({ page }) => {
+  await prepare(page, hold);
+  await page.click('#autoBtn');
+  await check(page, { holdBTime: 32, remaining: 8133 });
+  await page.reload();
+  await page.click('#expandAllBtn');
+  await check(page, { holdBTime: 32, remaining: 8133 });
+  await enter(page, { holdBTime: 32 });
+  await check(page, { remaining: 8153 });
+  await page.click('#noAltnBtn');
+  await page.reload();
+  await check(page, { holdATime: 30, remaining: 8153 });
+  await page.click('#expandAllBtn');
+  await enter(page, { holdATime: '30.2' });
+  await check(page, { holdATime: 30, remaining: 8154 });
+  await page.click('#autoBtn');
+  await check(page, { remaining: 8154 });
 });
