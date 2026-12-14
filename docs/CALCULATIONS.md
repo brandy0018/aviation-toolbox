@@ -84,7 +84,7 @@ Wirksames RTOW = min(positives RTOW, MTOW), bei fehlendem oder nicht positivem W
 
 RF A und B je 8’133 kg, Extra 563 kg, Total 86’396 kg, WC 1’791 kg, **Block 88’187 kg**. RF bei Start 10’396 kg, ETOW 309’909 kg, LZFW 239’950 kg. ZFW-Reserve 17’728 kg, TOW-Reserve 30’091 kg.
 
-## Verbindliches Soll nach 1.32.4 · Q01 seit 1.32.5 umgesetzt, Q02 seit 1.32.6 umgesetzt, Q03 seit 1.32.7 umgesetzt, Q05 seit 1.32.8 umgesetzt, Q04 offen
+## Verbindliches Soll nach 1.32.4 · Q01 seit 1.32.5 umgesetzt, Q02 seit 1.32.6 umgesetzt, Q03 seit 1.32.7 umgesetzt, Q05 seit 1.32.8 umgesetzt, Q04 seit 1.32.9 umgesetzt
 
 ### Q01 · LZFW im Normal- und Override-Modus
 
@@ -110,14 +110,19 @@ Fachlich zulässige explizite Nullwerte bleiben gültig. Nicht berechenbare Erge
 Bei fehlendem Trip-Fluss bleibt direkt eingegebenes Extra Fuel in kg verwendbar. Ist nur eine Zeit vorgegeben, fehlen die daraus abzuleitenden kg auch in den Summen. Entsprechend bleiben manuelle OVRD-Fuelwerte unabhängig von der Rückrechnung in Minuten verfügbar. Leere optionale Zuschläge behalten ihr bisheriges Verhalten.
 
 - Ohne ALTN bleibt Option A bei vollständigen eigenen Eingängen verfügbar. Die Automatik benötigt beide Optionen zum Vergleich. Bis dahin bleiben RF und berechneter Block offen. Eine bewusste Auswahl von «OPTION no ALTN» erlaubt die Verwendung von A. Sobald ALTN wieder vorliegt, gilt wieder der automatische Vergleich.
-- Im Override bleiben der manuelle Block und die daraus berechenbaren Massen unabhängig von RF und Additions. RF am Ziel benötigt manuelles RF, RF beim Start und WC benötigen zusätzlich manuelle Additions. Explizite 0 kg sind gültig. Die Umstellung der übrigen OVERVIEW-Quellen bleibt Q04 vorbehalten.
+- Im Override bleiben der manuelle Block und die daraus berechenbaren Massen unabhängig von RF und Additions. RF am Ziel benötigt manuelles RF, RF beim Start und WC benötigen zusätzlich manuelle Additions. Explizite 0 kg sind gültig.
 - Enthalten Altdaten beide Extra-Werte ohne bekannte Quelle, bleiben beide gespeichert. Ohne Trip-Fluss sind sie von der Berechnung ausgeschlossen. Für Flusswechsel gilt Q05 A.
 
 ### Q04 · Aktiver Override
 
 Der manuelle Block führt in MASS & PERFORMANCE, Minimum-Block- und Tankkapazitätsprüfung. RF und Additions stammen aus den jeweiligen manuellen OVRD-Feldern. WC folgt den oben beschriebenen Override-Komponenten. OVERVIEW zeigt ausschliesslich Werte des aktiven Modus. Fehlende Komponenten unterliegen Q02, ohne Rückgriff auf Normalwerte.
 
-**Neue Funktion** · Calculated Block bezeichnet die Summe der zugehörigen Fuelkomponenten im aktiven Override. Die Anzeige berechnet Δ = OVRD Block − Calculated Block. Positiv bedeutet, dass der manuelle Block grösser ist. Die Prüfung verändert ihn niemals. **Offen** bleiben die genaue Zusammensetzung des Calculated Block, insbesondere die Behandlung des APU Fuel, und die Gestaltung der Anzeige. Beides vor Umsetzung mit dem Projektinhaber [abstimmen](KNOWN-ISSUES.md).
+Seit 1.32.9 zeigen OVERVIEW und Briefing bei aktivem Override Remaining Fuel und Additions mit ihren OVRD-Zeiten und kg ohne Aufteilung in normale Einzelpositionen.
+
+- Total = Taxi + Trip Fuel + OVRD RF + OVRD Additions.
+- WC = max(0, (Total − MIN BLOCK) × 0,28).
+- Calculated Block = Total + WC + APU Fuel. Die bisherige APU-Eingabe bleibt gesperrt, leer gilt als 0 kg.
+- Δ Block = OVRD Block − Calculated Block in angezeigten ganzen kg. BLOCK und OVERVIEW zeigen positive Werte mit Plus und Null neutral, negative Werte mit Minus in Orange. Fehlende Grundlagen ergeben «—». Der Vergleich verändert weder den manuellen Block noch die Warnungen.
 
 ### Q05 A · Führende Eingabe
 

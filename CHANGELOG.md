@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### 1.32.9 · 14.12.2026
+
+- Q04 · OVERVIEW und Briefing verwenden im Override manuelles RF und Additions. BLOCK und OVERVIEW zeigen Calculated Block einschliesslich APU sowie Δ Block. Eingabesperren gelten auch nach einem Neustart.
+
 ### 1.32.8 · 14.12.2026
 
 - Q05 A · Extra, OVRD Additions und OVRD RT/RF behalten die letzte manuelle Eingabe bei Flusswechsel und Neustart. Alte Wertepaare ohne eindeutige Quelle bleiben bei geändertem oder fehlendem Fluss bis zur Bearbeitung aus der Rechnung ausgeschlossen.

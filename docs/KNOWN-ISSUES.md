@@ -15,14 +15,14 @@ Bestehende Risiko-IDs niemals wiederverwenden oder nachträglich umdeuten. Neue 
 | R03 | **Behoben in 1.32.7** · 1.32.4: OCR-Markierung und formale Übernahmekontrolle sind verschieden. | Unplausible Zahlen können trotz Warnung übernommen werden (Q03). |
 | R04 | Doppelplanerkennung verlangt zwei MIN BLOCK in einer Zeile und numerische Treffer pro Feld. | Getrennte Zeilen, NIL neben Zahl oder fehlende Treffer können die Zuordnung verhindern. Bei Gleichstand zeigt die Diagnose fälschlich > an. |
 | R05 | Kommentar zu positivem NOALTN widerspricht Code und Diagnose. | Gefahr einer späteren Fehlinterpretation. O02 ist geklärt und verbindlich. |
-| R06 | Manueller Block bleibt unabhängig von Override-Bestandteilen. | Q04 fordert neu eine Differenzanzeige ohne Eingriff in den manuellen Block. |
+| R06 | **Differenzanzeige seit 1.32.9** · Manueller Block bleibt unabhängig von Override-Bestandteilen. | Q04 fordert neu eine Differenzanzeige ohne Eingriff in den manuellen Block. |
 | R07 | **Behoben in 1.32.6** · 1.32.4: Fehlendes MIN BLOCK zählt als 0 für WC, Status bleibt neutral und Delta zeigt 0. | Bei Total 80’000 kg entstehen 22’400 kg WC trotz fehlender Referenz (Q02). |
 | R08 | Keine automatisierten Regressionstests im Referenzstand. | Änderungen können etablierte Ergebnisse unbemerkt verändern. |
 | R09 | **Behoben in 1.32.7** · 1.32.4: Import prüft und schreibt zeilenweise. | Fehler in später Zeile kann Teilübernahme ohne Neuberechnung hinterlassen. |
 | R10 | **Leere Referenzwerte seit 1.32.6 getrennt behandelt.** Zahlenparser akzeptiert teils negative Werte, Zahlenpräfixe oder Ersatzwert 0. | Unvollständige Eingaben erzeugen scheinbar vollständige Ergebnisse (Q02). |
 | R12 | **Behoben in 1.32.5** · 1.32.4: LZFW zieht Block ab, ETOW berücksichtigt Taxi. | Bei RTOW als bindender Grenze Differenz in Höhe des Taxi Fuel (Q01). |
 | R13 | **Behoben in 1.32.8** · 1.32.4: Extra-Zeit und Fuel synchronisieren bei direkter Bearbeitung. | Nach geändertem Trip-Fluss können beide auseinanderlaufen (Q05). |
-| R14 | Overview nutzt teils Normalwerte. Override-WC wird vor Synchronisierung der Additions berechnet. Sperren hängen vom Aktivierungspfad ab. | Nach Moduswechsel, Reload, Reset oder Trip-Änderung Werte und tatsächliche Editierbarkeit vergleichen (Q04). |
+| R14 | **Behoben in 1.32.9** · 1.32.4: Overview nutzt teils Normalwerte. Override-WC wird vor Synchronisierung der Additions berechnet. Sperren hängen vom Aktivierungspfad ab. | Nach Moduswechsel, Reload, Reset oder Trip-Änderung Werte und tatsächliche Editierbarkeit vergleichen (Q04). |
 | R17 | **Behoben in 1.32.8** · 1.32.4: HOLD-Zeiten werden teils nur angezeigt gerundet, teils gerundet weiterverwendet. | Moduswechsel kann RF bei gleichen sichtbaren Minuten verändern (Q05). |
 | R21 | Persistierter Zustand enthält keine eindeutige Flugzuordnung. | Wiederhergestellte Werte können veraltet sein (Q03). |
 | R23 | Kartenmarkierung folgt dem Modus, Ergebnis folgt der RF-Auswahl. | Bei automatischer Auswahl B kann Karte A hervorgehoben bleiben. |
@@ -51,11 +51,7 @@ Die IDs bleiben für den Vergleich mit 1.32.4 erhalten. Fachlich entschieden bed
 | Q01 | R12 | Taxi-Ausgleich seit 1.32.5 im Normal- und Override-Modus umgesetzt. |
 | Q02 | R07, R10 | Seit 1.32.6 werden fehlende Referenzwerte und zulässige Nullwerte unterschieden. |
 | Q03 | R02–R05, R09, R21 | Atomare Übernahme seit 1.32.7. OCR-Erkennung und Flugzuordnung unverändert. |
-| Q04 | R06, R14 | Manueller Block führt. Modusreine Übersicht und neue Differenzanzeige. |
+| Q04 | R06, R14 | Seit 1.32.9 führen die Override-Werte. Die Blockdifferenz ist rein informativ. |
 | Q05 | R01, R13, R17, R26 | Seit 1.32.8 werden Führung und genaue HOLD-Zeiten gespeichert. Altdaten siehe [Berechnungen](CALCULATIONS.md). |
-
-## Offene Implementierungsdetails
-
-- **Q04** · Genaue Zusammensetzung des Calculated Block (insbesondere Behandlung des APU Fuel) und Gestaltung der Differenzanzeige vor Umsetzung mit dem Projektinhaber abstimmen. Vorzeichenrichtung und rein informierende Wirkung sind bereits festgelegt.
 
 [Verbindliche Anforderungen](REQUIREMENTS.md) · [Spätere Regressionen](ROADMAP.md)

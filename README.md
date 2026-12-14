@@ -1,4 +1,6 @@
-Fuel Calculator v1.32.8 — Last update: 14.12.2026
+Fuel Calculator v1.32.9 — Last update: 14.12.2026
+
+Neu in 1.32.9 zeigen BLOCK und OVERVIEW bei aktivem Override den berechneten Vergleichswert und die Differenz zum manuellen Block. Der manuelle Block bleibt für Gewichte und Grenzprüfungen massgebend.
 
 Neu in 1.32.8 bleiben die zuletzt bearbeitete Seite der Zeit-/Fuel-Paare und die genaue HOLD-Zeit nach einem Neustart erhalten. Bei alten Wertepaaren mit unbekannter Quelle nach einem Flusswechsel Zeit oder Fuel erneut eingeben.
 

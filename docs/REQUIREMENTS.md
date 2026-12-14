@@ -45,7 +45,7 @@ Der Projektinhaber hat die folgenden Vorgaben bestätigt. Die IDs dienen der Zuo
 - **Q01 · R12 behoben in 1.32.5.** LZFW = min(MZFW, RTOW_effective − BlockFuel + TaxiFuel). MTOW-Begrenzung und ETOW bleiben erhalten.
 - **Q02 · Umgesetzt in 1.32.6.** Fehlend, explizit null und berechenbar unterscheiden. Abhängigkeiten bis zum Endergebnis berücksichtigen, fehlende Ergebnisse mit «—» darstellen. Die [Abhängigkeitsregeln](CALCULATIONS.md) sind verbindlich.
 - **Q03 · Umgesetzt in 1.32.7.** [Atomarer OCR-Import](OFP-OCR.md) mit bewusster Altwertübernahme, Prüfung und Bestätigung. RTOW bleibt unangetastet.
-- **Q04 · Soll.** Manueller Block und manuelle Komponenten führen im OVRD-Modus. Nur aktive Werte anzeigen. **Neue Funktion** ist die reine Differenzanzeige OVRD Block − Calculated Block ohne Rückwirkung.
+- **Q04 · Umgesetzt in 1.32.9.** Manueller Block und manuelle Komponenten führen im OVRD-Modus. Nur aktive Werte anzeigen. **Neue Funktion** ist die reine Differenzanzeige OVRD Block − Calculated Block ohne Rückwirkung.
 - **Q05 · Umgesetzt in 1.32.8.** Letzte manuelle Eingabe je Wertepaar erhalten und lokal speichern. Bei Optionswechseln volle interne Genauigkeit wahren. [Details zu Berechnung und Anzeige](CALCULATIONS.md).
 
 Die Entscheidungen stammen vom Projektinhaber. Sie sind keine unabhängige flugbetriebliche Validierung. Für die Umsetzung gelten die [offenen Details](KNOWN-ISSUES.md) und die [Regressionsanforderungen](ROADMAP.md).
