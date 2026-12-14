@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### 1.33.4 · 14.12.2026
+
+- Zusätzliche lokale RLS-Erkennung bei schwachen Rahmenlinien. Die OCR-Diagnose zeigt die Version und die Ergebnisse der einzelnen Kopfzeilenversuche.
+
 ### 1.33.3 · 14.12.2026
 
 - OVERVIEW und Briefing heben die Block-Fuel-Zeile mit Fettschrift und doppelter Unterstreichung hervor.
