@@ -751,7 +751,7 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
 .ofp-import-source{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .ofp-import-source input[type=file]{flex:1 1 185px;min-width:0}
 .ofp-import-source button{flex:0 0 auto}
-</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.33.1 · Last update: 14.12.2026</div></div><div class="top-actions">
+</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.33.2 · Last update: 14.12.2026</div></div><div class="top-actions">
   <div class="rel-control">
     <button class="btn rel-btn" type="button" onclick="changeRel(-1)">&lt;</button>
     <input id="relValue" class="rel-input" type="text" value="RLS 1" readonly aria-label="Release">
@@ -895,7 +895,7 @@ function parseWeight(value){
   const normalized=raw.replace(/[.,](?=\d{3}(?:\D|$))/g,'').replace(',','.');
   return parseFloat(normalized)||0;
 }
-const APP_VERSION='1.33.1'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
+const APP_VERSION='1.33.2'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
 const persistedInputIds=[
   'minBlock','tripTime','finalFuel','altFuel','ezfw','rtow',
   'gaTime','holdATime','holdBTime',
@@ -1791,6 +1791,40 @@ function loadOcrEngine(){
 }
 $('ezfwCopy').onclick=()=>{const t=$('ezfwRaw').value;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).catch(()=>{$('ezfwRaw').select();});else $('ezfwRaw').select();};
 $('ofpFile').onchange=e=>{const file=e.target.files?.[0];e.target.value='';if(file)importOFPImage(file);};
+// A narrow, framed OFP title row may be dropped as a table line by page OCR.
+// Find its horizontal borders independently of app bars and screenshot scale.
+function framedHeader(bitmap){
+ const scan=document.createElement('canvas');
+ scan.width=Math.min(bitmap.width,1200);
+ const scale=scan.width/bitmap.width;
+ scan.height=Math.ceil(bitmap.height*scale*0.35);
+ const ctx=scan.getContext('2d');
+ ctx.drawImage(bitmap,0,0,scan.width,bitmap.height*scale);
+ const w=scan.width, pixels=ctx.getImageData(0,0,w,scan.height).data;
+ let top=-1,ink=0;
+ for(let y=0;y<scan.height;y++){
+  let dark=0;
+  for(let x=Math.floor(w/4);x<3*w/4;x++){
+   if(pixels[4*(y*w+x)]<185)dark++;
+  }
+  // Require two nearly continuous rules with text between them, not a blank margin.
+  if(dark<w*0.47){ink+=dark;continue;}
+  const height=y-top;
+  if(top>=0 && ink>w*0.15 && height>Math.max(4,w*0.015) && height<w*0.05){
+   const line=document.createElement('canvas');
+   line.width=w*2;
+   line.height=height*4;
+   const out=line.getContext('2d');
+   out.fillStyle='white';
+   out.fillRect(0,0,line.width,line.height);
+   // Read the middle half (release and timestamp), excluding the frame.
+   out.drawImage(bitmap,w/4/scale,(top+2)/scale,w/2/scale,(height-3)/scale,0,6,line.width,(height-3)*4);
+   return line;
+  }
+  top=y;ink=0;
+ }
+ return null;
+}
 async function importOFPImage(file){
  if(!file||!file.type.startsWith('image/')){$('ofpStatus').textContent='Die Zwischenablage enthält kein unterstütztes Bild.';return;}
  const token=++selectionToken;clearOFPResult();
@@ -1813,20 +1847,29 @@ async function importOFPImage(file){
    // Read the header as a separate, enlarged crop, without relying on EZFW retry.
    if(!values.relValue){
     $('ofpStatus').textContent='RLS nicht gefunden – prüfe OFP-Header separat …';
+    let bitmap;
     try{
-     const bitmap=await createImageBitmap(file);
+     bitmap=await createImageBitmap(file);
      const cropHeight=Math.max(1,Math.round(bitmap.height*0.22));
      const canvas=document.createElement('canvas');
      canvas.width=bitmap.width*3;canvas.height=cropHeight*3;
      const ctx=canvas.getContext('2d');
      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
      ctx.drawImage(bitmap,0,0,bitmap.width,cropHeight,0,0,canvas.width,canvas.height);
-     bitmap.close();
      const retry=await worker.recognize(canvas);
      rlsRetryText=retry.data.text||'';
      if(token!==selectionToken)return;
      values.relValue=parse(rlsRetryText).relValue;
+     const headerLine=!values.relValue && framedHeader(bitmap);
+     if(headerLine){
+      const line=await worker.recognize(headerLine,{tessedit_pageseg_mode:'7'});
+      if(token!==selectionToken)return;
+      const lineText=line.data.text||'';
+      rlsRetryText+='\nFRAMED HEADER:\n'+lineText;
+      values.relValue=parse(lineText).relValue;
+     }
     }catch(e){console.warn('RLS OCR retry failed',e);}
+    finally{bitmap?.close();}
    }
    // If the full-page pass missed ZFW, try a separate high-resolution OCR
    // pass on the left side, where the weight table is located on this OFP.

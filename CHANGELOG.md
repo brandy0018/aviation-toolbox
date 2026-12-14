@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### 1.33.2 · 14.12.2026
+
+- Bleibt RLS nach Vollbild- und Header-OCR leer, liest die lokale OCR eine erkannte eingerahmte Kopfzeile separat.
+
 ### 1.33.1 · 14.12.2026
 
 - OVERVIEW zeigt bei ALTN = 0 kg neben der Klammer «No ALTN planned» anstelle der Minutenangabe.
