@@ -1,4 +1,6 @@
-Fuel Calculator v1.32.9 — Last update: 14.12.2026
+Fuel Calculator v1.33.0 — Last update: 14.12.2026
+
+Neu in 1.33.0 zeigt OVERVIEW unter Total die Differenz zu MIN BLOCK vor Weight Correction und APU.
 
 Neu in 1.32.9 zeigen BLOCK und OVERVIEW bei aktivem Override den berechneten Vergleichswert und die Differenz zum manuellen Block. Der manuelle Block bleibt für Gewichte und Grenzprüfungen massgebend.
 

@@ -18,7 +18,12 @@ Q01–Q05 sind fachlich entschieden. Die Sollregeln in REQUIREMENTS.md gelten f�
 
 ## Verbindliche Regressionstests
 
-- Bei Anwendungsänderungen alle relevanten vorhandenen Regressionstests ausführen. Bei Fehlerkorrekturen und neuen Funktionen geeignete Regressionstests ergänzen.
+- Den Testumfang nach dem Risiko der Änderung wählen. Bei mehreren betroffenen Bereichen gilt der grössere Umfang.
+  - Bei reinen Farb-, Schrift- oder Abstandsänderungen genügt eine kurze Sichtprüfung.
+  - Zusätzliche Informationsanzeigen gezielt auf korrekte Darstellung und Werte prüfen.
+  - Bei Änderungen an Bedienung oder Eingabefeldern die betroffenen Regressionstests ausführen.
+  - Bei Änderungen an Berechnungen, Formeln, OCR, Speicherung oder Offline-Funktion sowie bei grösseren strukturellen Änderungen die vollständige Regressionstestsuite ausführen. Eine reine Aktualisierung der Cache-Version zählt zur Versionspflege.
+- Bei Fehlerkorrekturen und neuen Funktionen geeignete Regressionstests ergänzen.
 - Fehlgeschlagene, übersprungene oder nicht ausführbare Tests ausdrücklich dokumentieren und begründen. Nie einen nicht durchgeführten Test als erfolgreich ausweisen.
 - Fachliche Testerwartungen nie eigenmächtig ändern. Tests weder entfernen noch abschwächen oder deaktivieren, um eine fehlerhafte Implementierung als erfolgreich darzustellen. Bekannte Fehler nie als dauerhaft verbindliches Sollverhalten festschreiben.
 - Automatisierte Tests ersetzen keine erforderlichen praktischen Prüfungen auf den vorgesehenen Endgeräten.
