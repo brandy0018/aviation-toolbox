@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### 1.35.1 · 14.12.2026
+
+- Reset schliesst alle Fenster. REFERENCE leuchtet zur Bestätigung einmal blau auf.
+
 ### 1.35.0 · 14.12.2026
 
 - FUEL COMPONENTS fasst REMAINING FUEL, TRIP & ADDITIONS und BLOCK zusammen. Beide RF-Optionen stehen auch auf dem iPhone nebeneinander. Die Zeile Selected zeigt auf Wunsch die beiden Vergleichsrechnungen.

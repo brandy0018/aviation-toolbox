@@ -754,9 +754,14 @@
 @media(max-width:600px){.ofp-review-scroll .ofp-table{min-width:660px}.ofp-review-scroll .ofp-table td,.ofp-review-scroll .ofp-table th{padding:5px 4px}.ofp-review-scroll .ofp-table td:nth-child(3){display:table-cell}}
 #noAltnBtn{appearance:auto;flex:0 0 auto;width:19px;height:19px;margin:0;accent-color:#8cbad6;cursor:pointer}
 #noAltnBtn:disabled{opacity:.45;cursor:not-allowed}
-@keyframes resetFieldPulse{0%{box-shadow:0 0 0 0 rgba(140,186,214,0)}30%{box-shadow:0 0 0 3px rgba(140,186,214,.45);background:#d1e7f3}100%{box-shadow:0 0 0 0 rgba(140,186,214,0)}}
-input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
-@media(prefers-reduced-motion:reduce){input.reset-flash:not([readonly]){animation:none}}
+@keyframes resetPulse{
+  15%,40%{background:#345873;border-color:#a2d9ff;box-shadow:0 0 12px #80caff88}
+}
+.card.reset-flash{animation:resetPulse .9s ease-out}
+.card.reset-flash h2{color:#fff}
+@media(prefers-reduced-motion:reduce){
+  .card.reset-flash{animation-timing-function:steps(1,end)}
+}
 /* Clipboard import: keep the existing file picker usable on narrow screens. */
 .ofp-import-source{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .ofp-import-source input[type=file]{flex:1 1 185px;min-width:0}
@@ -798,7 +803,7 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
   #remfGroupBody .remf-option-heading{font-size:13px}
   #remfGroupBody .fuelrow label{font-size:12px}
 }
-</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.35.0 · Last update: 14.12.2026</div></div><div class="top-actions">
+</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.35.1 · Last update: 14.12.2026</div></div><div class="top-actions">
   <div class="rel-control">
     <button class="btn rel-btn" type="button" onclick="changeRel(-1)">&lt;</button>
     <input id="relValue" class="rel-input" type="text" value="RLS 1" readonly aria-label="Release">
@@ -947,7 +952,7 @@ function parseWeight(value){
   const normalized=raw.replace(/[.,](?=\d{3}(?:\D|$))/g,'').replace(',','.');
   return parseFloat(normalized)||0;
 }
-const APP_VERSION='1.35.0'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
+const APP_VERSION='1.35.1'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
 const persistedInputIds=[
   'minBlock','tripTime','finalFuel','altFuel','ezfw','rtow',
   'gaTime','holdATime','holdBTime',
@@ -1417,8 +1422,12 @@ function loadTestValues(){
 }
 function resetAll(){holdMinutes={};legacyRates={};extraSource=null;clearSavedState();overrideMode=false;ovrdRfSource=null;ovrdAddSource=null;document.querySelectorAll('.ref-ocr-new,.ref-ocr-old').forEach(x=>x.classList.remove('ref-ocr-new','ref-ocr-old'));document.querySelectorAll('input:not([type=checkbox])').forEach(x=>x.value='');
   $('relValue').value='RLS 1';holdBMode='auto';applyHoldBMode();applyOverrideVisuals();calc();
-  if(window.setFuelSections)window.setFuelSections(['referenceBody']);
-  document.querySelectorAll('input:not([type=checkbox])').forEach(el=>{el.classList.remove('reset-flash');void el.offsetWidth;el.classList.add('reset-flash')});
+  if(window.setFuelSections)window.setFuelSections([]);
+  const card=$('referenceBody').closest('.card');
+  card.classList.remove('reset-flash');
+  void card.offsetWidth; // Restart the pulse even on consecutive resets.
+  card.classList.add('reset-flash');
+  card.onanimationend=()=>card.classList.remove('reset-flash');
   window.scrollTo?.({top:0,behavior:'smooth'});
 }
 $('ovrdAddTime').addEventListener('input',()=>{
