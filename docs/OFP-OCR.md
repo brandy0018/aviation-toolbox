@@ -17,7 +17,7 @@
 - Zwei MIN-BLOCK-Treffer in derselben OCR-Zeile aktivieren die Doppelplanlogik. Pro Feld zählt die Trefferreihenfolge in der ersten passenden Zeile. **Referenzverhalten v1.32.4** · Werden bei zwei erkannten Fuelberechnungen für ein Feld weniger als zwei Treffer gefunden, bleibt das betreffende Importfeld leer. Geometrische Spalten werden nicht verifiziert. ALTN NIL, NONE oder 0 kann im Einzelplan als null erkannt werden. NIL neben einer Zahl ist im Doppelplan problematisch (R04).
 - ZFW-Label toleriert z. B. EZFW, ZEW, 2FW und Zwischenräume. Bei Gewichten werden O zu 0, I/L zu 1, S zu 5 und B zu 8. Bei plausibler Differenz und abweichendem direktem ZFW wird TOW − TOF mit Warnung vorgeschlagen. Ohne direktes ZFW bleibt das Feld grundsätzlich leer. Ohne Gegenprobe erhält ein vorhandener Wert ein Fragezeichen.
 
-## Ist – Plausibilität und Übernahme
+## Ist – Plausibilität und Übernahme in 1.32.4
 
 Die Grenzen sind implementierte Heuristiken ohne unabhängige fachliche Validierung. Bereiche einschliesslich beider Endpunkte.
 
@@ -35,11 +35,16 @@ Die Tabelle zeigt Altwert, Differenz, editierbaren Neuwert, Zoom und Status. ✓
 
 Erst Bestätigung schreibt Werte. Formatprüfungen sperren einzelne Eingaben, die Plausibilitätsmarkierungen allein verhindern eine Übernahme nicht. Leere Felder behalten alte Werte. Ein späterer Formatfehler kann frühere Felder bereits verändert haben. [R02, R03, R09 und offene Umsetzungsdetails](KNOWN-ISSUES.md) beachten.
 
-## Q03 · Fachlich entschiedenes Soll für die spätere Übernahme
+## Q03 · Atomare Übernahme ab 1.32.7
 
 1. Importentwurf und bestehende Referenzwerte getrennt halten. Alt, Delta, Neu, Status, Bildzoom, feldbezogener Zoom und Diagnose bleiben erhalten.
 2. Fehlende Treffer bleiben im Entwurf leer. Altwerte sind in Alt sichtbar und dürfen nur durch bewusste manuelle Auswahl übernommen werden. Keine automatische Ergänzung. NOALTN und NO ALTN liefern ausdrücklich 0 kg.
 3. Problematische Werte überprüfen oder korrigieren. Ungewöhnliche, fachlich gültige Werte erfordern ausdrückliche Bestätigung. Zwingend ungültige Werte blockieren die gesamte Übernahme.
 4. Nach vollständiger Prüfung und Bestätigung alle Importfelder atomar übernehmen. Bei Abbruch oder ungültigem Import bleibt die gesamte bisherige REFERENCE unverändert. Bei erfolgreicher Übernahme bleiben zulässige Lücken ohne bewusste Auswahl fehlend (Q02). RTOW wird in keinem Fall überschrieben.
 
-**Offen** · Konkrete Plausibilitätsgrenzen, Pflichtfelder und Bestätigungsmechanismen vor Umsetzung mit dem Projektinhaber abstimmen. Die heutige Bereichstabelle legt keine künftigen Sperren fest. Bestehende Grenzen nicht eigenmächtig ändern.
+### Freigegebene Prüfregeln
+
+- Alle acht Felder sind optional. Ein vollständig leerer Entwurf ist gesperrt. Antippen eines Altwerts kopiert ihn sichtbar nach Neu. Bestätigte Lücken löschen frühere Werte, auch RLS.
+- **✕ Sperre** bei negativen Werten, ungültigem Format (RLS 1–3 Ziffern, kg 1–6 Ziffern, Zeit H:MM oder HH:MM mit Minuten 00–59), TRIP TIME 00:00, TRIP FUEL oder FINAL RESERVE 0 kg, EZFW über 239’950 kg, TRIP FUEL oder MIN BLOCK über 154’229 kg sowie MIN BLOCK unter einem vorhandenen TRIP FUEL.
+- **? Sammelbestätigung** für Lücken, sonstige Abweichungen von der obigen Bereichstabelle, fehlende oder abweichende EZFW-Gegenprobe und gerundete Vollbildkonfidenz unter 80 %. Jede Änderung einschliesslich Altwertwahl setzt die Bestätigung zurück.
+- **✓ Plausibel** auch nach manueller Korrektur, sofern keine Warnung verbleibt. Vor dem Schreiben wird der gesamte aktuelle Entwurf erneut geprüft.

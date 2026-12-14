@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### 1.32.7 · 13.12.2026
+
+- Q03 · OFP-Entwurf vor der Übernahme vollständig prüfen. Fehler sperren den gesamten Import. Warnungen und Lücken erfordern eine Sammelbestätigung. Altwerte lassen sich einzeln übernehmen. RTOW bleibt unverändert.
+
 ### 1.32.6 · 13.12.2026
 
 - Q02 · Fehlende Referenzwerte sperren abhängige Ergebnisse und Prüfungen. Unabhängige Werte, zulässige Nullwerte und die MTOW-Ersatzregel bleiben erhalten.
