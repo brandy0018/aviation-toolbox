@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### 1.35.2 · 14.12.2026
+
+- Expand All / Collapse All entfernt und die Höhe der Kopfzeilenbuttons und des RLS-Felds vereinheitlicht.
+
 ### 1.35.1 · 14.12.2026
 
 - Reset schliesst alle Fenster. REFERENCE leuchtet zur Bestätigung einmal blau auf.
