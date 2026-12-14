@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### 1.33.3 · 14.12.2026
+
+- OVERVIEW und Briefing heben die Block-Fuel-Zeile mit Fettschrift und doppelter Unterstreichung hervor.
+
 ### 1.33.2 · 14.12.2026
 
 - Bleibt RLS nach Vollbild- und Header-OCR leer, liest die lokale OCR eine erkannte eingerahmte Kopfzeile separat.
