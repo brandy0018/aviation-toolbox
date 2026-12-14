@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### 1.33.0 · 14.12.2026
+
+- Dezente Anzeige von Total − MIN BLOCK in OVERVIEW und Briefing, auch im Override. Die Berechnungen bleiben unverändert.
+
 ### 1.32.9 · 14.12.2026
 
 - Q04 · OVERVIEW und Briefing verwenden im Override manuelles RF und Additions. BLOCK und OVERVIEW zeigen Calculated Block einschliesslich APU sowie Δ Block. Eingabesperren gelten auch nach einem Neustart.

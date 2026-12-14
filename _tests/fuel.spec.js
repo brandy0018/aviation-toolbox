@@ -328,3 +328,15 @@ test('Q04 Δ Block bleibt informativ bei beiden Vorzeichen, Null und Lücken', a
   await enter(page, { ovrdCont: 0, minBlock: '' });
   await check(page, { overviewGrandFuel: 78500, blockDelta: '—', weight: '—', block: 79000 });
 });
+
+test('OVERVIEW zeigt Total minus MIN BLOCK vor WC und APU', async ({ page }) => {
+  await prepare(page, { ...complete, apuFuel: 100 });
+  await check(page, { overviewMinLabel: 'Below minimum', overviewMinDelta: '−6500' });
+  await enter(page, { minBlock: 63500 });
+  await check(page, { overviewMinLabel: 'At minimum', overviewMinDelta: 0 });
+  await page.click('#overrideBtn');
+  await enter(page, { block: 80000, manualRf: 5000, ovrdCont: 900 });
+  await check(page, { overviewMinLabel: 'Above minimum', overviewMinDelta: '+2900', weight: 812 });
+  await enter(page, { minBlock: '' });
+  await check(page, { overviewMinDelta: '—' });
+});

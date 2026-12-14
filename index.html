@@ -611,6 +611,8 @@
 </style>
 
 <style>.overview-heading{font-size:12px;color:#b9c3cc;font-weight:700;margin:6px 0 12px}.overview-grid{display:grid;gap:10px;font-variant-numeric:tabular-nums}.overview-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(44px,80px) 28px minmax(75px,115px) 25px;align-items:center;gap:7px}.overview-row>span:nth-child(2),.overview-row>span:nth-child(4),.overview-row>strong:nth-child(2),.overview-row>strong:nth-child(4){text-align:right}.overview-unit{font-size:12px;color:#aab4bd}.overview-grand-total{padding-top:5px}.overview-block-fuel{font-size:20px;font-weight:800;padding-top:5px}.overview-block-fuel .overview-unit{font-size:14px}.overview-divider{border-top:1px solid #53606a;margin-top:3px}.overview-burnoff{border-top:1px solid #53606a;padding-top:12px;margin-top:3px}.overview-total{border-top:1px solid #53606a;padding-top:12px;margin-top:3px}@media(max-width:430px){.overview-row{grid-template-columns:minmax(0,1fr) 43px 22px 72px 20px;gap:4px;font-size:13px}.overview-unit{font-size:11px}}.overview-remf-pair{display:grid;gap:10px;position:relative}
+.overview-row.minimum-info{margin-top:-7px;color:#9aaab7;font-size:12px;font-weight:400;line-height:1.3}
+.minimum-info>span:first-child{grid-column:1 / 4;text-align:right}
 .overview-remf-pair{padding-left:0}
 /* The brace belongs directly after the G/A and HOLD labels, leaving space for a future calculation. */
 .overview-remf-pair::before{content:"}";position:absolute;left:86px;top:50%;transform:translateY(-50%) scaleY(2.15);font-family:Georgia,serif;font-size:25px;font-weight:400;line-height:1;color:#b9c3cc;pointer-events:none}
@@ -749,7 +751,7 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
 .ofp-import-source{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .ofp-import-source input[type=file]{flex:1 1 185px;min-width:0}
 .ofp-import-source button{flex:0 0 auto}
-</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.32.9 · Last update: 14.12.2026</div></div><div class="top-actions">
+</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.33.0 · Last update: 14.12.2026</div></div><div class="top-actions">
   <div class="rel-control">
     <button class="btn rel-btn" type="button" onclick="changeRel(-1)">&lt;</button>
     <input id="relValue" class="rel-input" type="text" value="RLS 1" readonly aria-label="Release">
@@ -831,6 +833,7 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
 <div class="overview-row ovrd-only"><span>Additions</span><span id="overviewAddTime">—</span><span class="overview-unit">min</span><span id="overviewAddFuel">—</span><span class="overview-unit">kg</span></div>
 <div class="overview-divider" aria-hidden="true"></div>
 <div class="overview-row overview-grand-total"><strong>Total</strong><span></span><span></span><strong id="overviewGrandFuel">0</strong><span class="overview-unit">kg</span></div>
+<div class="overview-row minimum-info"><span id="overviewMinLabel">Δ Minimum</span><span id="overviewMinDelta">—</span><span>kg</span></div>
 <div class="overview-divider" aria-hidden="true"></div>
 <div class="overview-row"><span>Weight Correction</span><span></span><span></span><span id="overviewWeightCorrection">0</span><span class="overview-unit">kg</span></div>
 <div class="overview-row"><span>APU</span><span id="overviewApuTime">0</span><span class="overview-unit">min</span><span id="overviewApuFuel">0</span><span class="overview-unit">kg</span></div>
@@ -892,7 +895,7 @@ function parseWeight(value){
   const normalized=raw.replace(/[.,](?=\d{3}(?:\D|$))/g,'').replace(',','.');
   return parseFloat(normalized)||0;
 }
-const APP_VERSION='1.32.9'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
+const APP_VERSION='1.33.0'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
 const persistedInputIds=[
   'minBlock','tripTime','finalFuel','altFuel','ezfw','rtow',
   'gaTime','holdATime','holdBTime',
@@ -1078,6 +1081,11 @@ function syncOvrdRtRfFromSource(){
   }
   syncing=false;
 }
+function signedKg(delta){
+  if(!known(delta))return '—';
+  const sign=delta<0?'−':delta>0?'+':'';
+  return sign+fmt(Math.abs(delta));
+}
 function calc(){
   syncOvrdRtRfFromSource();
   syncOvrdAdditionsFromSource();
@@ -1179,6 +1187,9 @@ function calc(){
   show('overviewAddTime',addBlocked?'—':$('ovrdAddTime').value.trim()||'—');
   show('overviewAddFuel',fmt(additions));
   show('overviewGrandFuel',fmt(total));
+  const minDelta=Math.round(total-mb);
+  show('overviewMinLabel',!known(minDelta)?'Δ Minimum':minDelta>0?'Above minimum':minDelta<0?'Below minimum':'At minimum');
+  show('overviewMinDelta',signedKg(minDelta));
   show('apuTimeRead',hhmm(apu/4));
   show('overviewApuTime',String(Math.round((apu/4)*10)/10));
   show('overviewApuFuel',fmt(apu));
@@ -1188,7 +1199,7 @@ function calc(){
   if(overrideMode){
     // Compare displayed whole kg, without changing the manual block or its checks.
     const delta=Math.round(block)-Math.round(calculatedBlock);
-    const signed=delta<0?'−'+fmt(-delta):delta>0?'+'+fmt(delta):fmt(delta);
+    const signed=signedKg(delta);
     show('calculatedBlockFuel',fmt(calculatedBlock));
     show('overviewCalculatedBlock',fmt(calculatedBlock));
     for(const id of ['blockDelta','overviewBlockDelta']){
