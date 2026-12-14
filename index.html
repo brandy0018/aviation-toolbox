@@ -755,7 +755,7 @@ input.reset-flash:not([readonly]){animation:resetFieldPulse .65s ease-out}
 .ofp-import-source{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .ofp-import-source input[type=file]{flex:1 1 185px;min-width:0}
 .ofp-import-source button{flex:0 0 auto}
-</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.33.3 · Last update: 14.12.2026</div></div><div class="top-actions">
+</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.33.4 · Last update: 14.12.2026</div></div><div class="top-actions">
   <div class="rel-control">
     <button class="btn rel-btn" type="button" onclick="changeRel(-1)">&lt;</button>
     <input id="relValue" class="rel-input" type="text" value="RLS 1" readonly aria-label="Release">
@@ -899,7 +899,7 @@ function parseWeight(value){
   const normalized=raw.replace(/[.,](?=\d{3}(?:\D|$))/g,'').replace(',','.');
   return parseFloat(normalized)||0;
 }
-const APP_VERSION='1.33.3'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
+const APP_VERSION='1.33.4'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
 const persistedInputIds=[
   'minBlock','tripTime','finalFuel','altFuel','ezfw','rtow',
   'gaTime','holdATime','holdBTime',
@@ -1797,7 +1797,7 @@ $('ezfwCopy').onclick=()=>{const t=$('ezfwRaw').value;if(navigator.clipboard?.wr
 $('ofpFile').onchange=e=>{const file=e.target.files?.[0];e.target.value='';if(file)importOFPImage(file);};
 // A narrow, framed OFP title row may be dropped as a table line by page OCR.
 // Find its horizontal borders independently of app bars and screenshot scale.
-function framedHeader(bitmap){
+function headerLines(bitmap){
  const scan=document.createElement('canvas');
  scan.width=Math.min(bitmap.width,1200);
  const scale=scan.width/bitmap.width;
@@ -1805,29 +1805,50 @@ function framedHeader(bitmap){
  const ctx=scan.getContext('2d');
  ctx.drawImage(bitmap,0,0,scan.width,bitmap.height*scale);
  const w=scan.width, pixels=ctx.getImageData(0,0,w,scan.height).data;
- let top=-1,ink=0;
- for(let y=0;y<scan.height;y++){
-  let dark=0;
+ // Count dark pixels per row in the middle half (release and timestamp).
+ const rows=new Uint16Array(scan.height);
+ for(let y=0;y<rows.length;y++){
   for(let x=Math.floor(w/4);x<3*w/4;x++){
-   if(pixels[4*(y*w+x)]<185)dark++;
+   if(pixels[4*(y*w+x)]<185)rows[y]++;
   }
-  // Require two nearly continuous rules with text between them, not a blank margin.
-  if(dark<w*0.47){ink+=dark;continue;}
-  const height=y-top;
-  if(top>=0 && ink>w*0.15 && height>Math.max(4,w*0.015) && height<w*0.05){
-   const line=document.createElement('canvas');
-   line.width=w*2;
-   line.height=height*4;
-   const out=line.getContext('2d');
-   out.fillStyle='white';
-   out.fillRect(0,0,line.width,line.height);
-   // Read the middle half (release and timestamp), excluding the frame.
-   out.drawImage(bitmap,w/4/scale,(top+2)/scale,w/2/scale,(height-3)/scale,0,6,line.width,(height-3)*4);
-   return line;
-  }
-  top=y;ink=0;
  }
- return null;
+ function crop(y,height,pad){
+  const line=document.createElement('canvas');
+  line.width=w*2;
+  line.height=height*4+2*pad;
+  const out=line.getContext('2d');
+  out.fillStyle='white';
+  out.fillRect(0,0,line.width,line.height);
+  out.drawImage(bitmap,w/4/scale,y/scale,w/2/scale,height/scale,0,pad,line.width,height*4);
+  return line;
+ }
+ function framedHeader(){
+  let top=-1,ink=0;
+  for(let y=0;y<rows.length;y++){
+   if(rows[y]<w*0.47){ink+=rows[y];continue;}
+   const height=y-top;
+   if(top>=0 && ink>w*0.15 && height>Math.max(4,w*0.015) && height<w*0.05){
+    return crop(top+2,height-3,6);
+   }
+   top=y;ink=0;
+  }
+ }
+ // Faint rules can disappear after scaling. Look for a band of text
+ // independently of the frame, skipping dark app bars and blank margins.
+ function textHeader(){
+  let start=-1;
+  for(let y=0;y<rows.length;y++){
+   if(rows[y]>w*0.01 && rows[y]<w*0.28){
+    if(start<0)start=y;
+    continue;
+   }
+   if(start<0)continue;
+   const height=y-start;
+   if(height>=Math.max(3,w*0.005) && height<w*0.028)return crop(start-1,height+2,8);
+   start=-1;
+  }
+ }
+ return [['FRAMED HEADER',framedHeader],['TEXT HEADER',textHeader]];
 }
 async function importOFPImage(file){
  if(!file||!file.type.startsWith('image/')){$('ofpStatus').textContent='Die Zwischenablage enthält kein unterstütztes Bild.';return;}
@@ -1864,15 +1885,18 @@ async function importOFPImage(file){
      rlsRetryText=retry.data.text||'';
      if(token!==selectionToken)return;
      values.relValue=parse(rlsRetryText).relValue;
-     const headerLine=!values.relValue && framedHeader(bitmap);
-     if(headerLine){
+     for(const [label,crop] of (values.relValue ? [] : headerLines(bitmap))){
+      rlsRetryText+='\n'+label+':\n';
+      const headerLine=crop();
+      if(!headerLine){rlsRetryText+='[kein passender Ausschnitt]';continue;}
       const line=await worker.recognize(headerLine,{tessedit_pageseg_mode:'7'});
       if(token!==selectionToken)return;
       const lineText=line.data.text||'';
-      rlsRetryText+='\nFRAMED HEADER:\n'+lineText;
+      rlsRetryText+=lineText||'[kein Text erkannt]';
       values.relValue=parse(lineText).relValue;
+      if(values.relValue)break;
      }
-    }catch(e){console.warn('RLS OCR retry failed',e);}
+    }catch(e){rlsRetryText+='\n[Fehler bei der Header-OCR]';console.warn('RLS OCR retry failed',e);}
     finally{bitmap?.close();}
    }
    // If the full-page pass missed ZFW, try a separate high-resolution OCR
@@ -1908,7 +1932,7 @@ async function importOFPImage(file){
    const check=values._ezfwConflict
      ? 'WARNUNG: EZFW aus OCR = '+values._ezfwOcr+'; TOW - TOF = '+values._ezfwCalculated+' kg. Der rechnerische Wert wird mit orange ? zur Kontrolle vorgeschlagen.'
      : 'EZFW-Prüfung: '+(values._ezfwCalculated===null?'TOW/TOF nicht zuverlässig erkannt.':values._ezfwOcr?'OCR und TOW-TOF: '+(Number(values._ezfwOcr)===values._ezfwCalculated?'stimmen überein.':'abweichend oder unvollständig.'):'EZFW nicht direkt erkannt.');
-   $('ezfwRaw').value='FUEL PLAN CHECK:\n'+values._fuelPlanDiagnostic+'\n'+(values._noAltnDiagnostic||'')+'\n\nEZFW CHECK:\n'+check+'\n\nFULL PAGE (matching lines):\n'+(relevant(rawText)||'[keine passenden Zeilen]')+'\n\nCROP OCR (matching lines):\n'+(relevant(ezfwRetryText)||'[kein zweiter Durchlauf]')+'\n\nHEADER OCR (RLS retry):\n'+(rlsRetryText||'[kein zweiter Durchlauf]')+'\n\nFULL PAGE OCR (complete):\n'+rawText+'\n\nCROP OCR (complete, if run):\n'+ezfwRetryText;
+   $('ezfwRaw').value='Fuel Calculator '+APP_VERSION+'\nFUEL PLAN CHECK:\n'+values._fuelPlanDiagnostic+'\n'+(values._noAltnDiagnostic||'')+'\n\nEZFW CHECK:\n'+check+'\n\nFULL PAGE (matching lines):\n'+(relevant(rawText)||'[keine passenden Zeilen]')+'\n\nCROP OCR (matching lines):\n'+(relevant(ezfwRetryText)||'[kein zweiter Durchlauf]')+'\n\nHEADER OCR (RLS retry):\n'+(rlsRetryText||'[kein zweiter Durchlauf]')+'\n\nFULL PAGE OCR (complete):\n'+rawText+'\n\nCROP OCR (complete, if run):\n'+ezfwRetryText;
    const confidence=Math.round(result.data.confidence||0);
    lowConfidence=confidence<80;
    showReview(values);
