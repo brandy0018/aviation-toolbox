@@ -2,6 +2,10 @@
 
 ## Unveröffentlicht
 
+### 1.33.5 · 14.12.2026
+
+- OVERVIEW unterstreicht nur den Block-Fuel-Zahlenwert doppelt und zeigt die High-Speed-Zeitersparnis mit Minuszeichen. LZFW und RTOW erscheinen in MASS & PERFORMANCE kleiner und ohne Fettschrift.
+
 ### 1.33.4 · 14.12.2026
 
 - Zusätzliche lokale RLS-Erkennung bei schwachen Rahmenlinien. Die OCR-Diagnose zeigt die Version und die Ergebnisse der einzelnen Kopfzeilenversuche.
