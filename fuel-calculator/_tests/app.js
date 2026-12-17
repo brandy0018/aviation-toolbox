@@ -35,5 +35,5 @@ async function check(page, expected) {
   }
 }
 
-const key = 'fuelcalc-state-v1.31.5';
+const key = 'aviation-toolbox:fuel-calculator:state:v1';
 module.exports = { openSections, test, expect, enter, prepare, check, key };
