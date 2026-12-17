@@ -1,3 +1,7 @@
+# 1.1.1 · 2026-12-17
+
+Einmaliges Antippen markiert den Eingabewert. Reset und Apply Full Plan wirken direkt. Wake-up-Zeiten sind farblich hervorgehoben.
+
 # 1.1.0 · 2026-12-17
 
 Edit Plan mit gespeichertem Entwurf und bestätigter vollständiger Neuberechnung. Light Mode entfernt.

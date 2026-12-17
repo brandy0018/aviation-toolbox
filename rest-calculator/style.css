@@ -415,3 +415,11 @@ html {
 #edit {
   white-space: nowrap;
 }
+
+/* Wake-up column in both schedules and the live wake-up time. */
+th:nth-child(4),
+td:nth-child(4),
+#hero .grid small:first-child strong {
+  color: var(--amber);
+  font-weight: 700;
+}

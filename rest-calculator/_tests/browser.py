@@ -82,11 +82,13 @@ with sync_playwright() as pw:
     assert '10:00' in p.inner_text('#times')
     p.click('#edit')
     assert p.input_value('#ato')=='11:00'
-    p.once('dialog',lambda dialog:dialog.dismiss())
-    p.click('#activate')
+    dialogs=[]
+    p.on('dialog',lambda dialog:(dialogs.append(dialog.message),dialog.dismiss()))
     assert p.is_visible('#editNotice')
-    p.once('dialog',lambda dialog:dialog.accept())
     p.click('#activate')
+    assert not dialogs and p.is_visible('#hero')
+    assert p.eval_on_selector('#hero .grid strong','el=>getComputedStyle(el).color')=='rgb(255, 191, 89)'
+    assert p.eval_on_selector('tbody td:nth-child(4)','el=>getComputedStyle(el).color')=='rgb(255, 191, 89)'
     p.reload()
     assert '11:00' in p.inner_text('#times')
     assert p.input_value('#newTime')=='22:00'
@@ -96,8 +98,8 @@ with sync_playwright() as pw:
     p.reload()
     p.wait_for_selector('#storage')
     assert p.is_disabled('#activate')
-    p.on('dialog',lambda dialog:dialog.accept())
     p.click('#reset')
+    assert not dialogs and p.input_value('#ato')==''
     p.clock.set_fixed_time('2026-12-18T01:00:00Z')
     p.fill('#ato','2200')
     p.fill('#eta','1000')

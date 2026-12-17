@@ -119,13 +119,28 @@ try {
   $("storage").textContent =
     "Cannot restore saved data. Reset to discard it and enable saving.";
 }
-$("reset").onclick = () => {
-  if (
-    !confirm(
-      "Delete the saved plan, including any active schedule, and start a new flight?",
+// Reapply selection after the browser places the caret on touch devices.
+function selectValue(input) {
+  if (!(input instanceof HTMLInputElement) || !input.value) return;
+  const original = input.value;
+  const select = () => {
+    if (
+      document.activeElement === input &&
+      !input.disabled &&
+      !input.readOnly &&
+      input.value === original
     )
-  )
-    return;
+      input.select();
+  };
+  select();
+  setTimeout(select, 0);
+}
+document.addEventListener("focusin", (event) => selectValue(event.target));
+document.addEventListener("click", (event) => {
+  if (event.detail > 0) selectValue(event.target);
+});
+
+$("reset").onclick = () => {
   d = fresh();
   base = null;
   damaged = false;
@@ -134,11 +149,11 @@ $("reset").onclick = () => {
   save();
   render();
 };
-function field(label, id, value, type = "number", locked = false) {
+function field(label, id, value, type = "text", locked = false) {
   return (
     "<label>" +
     label +
-    '<input id="' +
+    '<input inputmode="numeric" id="' +
     id +
     '" type="' +
     type +
@@ -224,7 +239,7 @@ function configure() {
   });
 }
 function number(input) {
-  return input.value === "" ? null : Number(input.value);
+  return /^\d+$/.test(input.value) ? Number(input.value) : null;
 }
 function evaluate() {
   draft = null;
@@ -291,13 +306,6 @@ $("edit").onclick = () => {
   render();
 };
 $("activate").onclick = () => {
-  if (
-    base &&
-    !confirm(
-      "Replace the active plan? All rests, including completed and current rests, will be recalculated from ATO.",
-    )
-  )
-    return;
   base = null;
   active = initial();
   d.day = date(active.ato);

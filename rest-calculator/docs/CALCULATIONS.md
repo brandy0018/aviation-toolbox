@@ -16,4 +16,4 @@ Countdown = auf volle Sekunden aufgerundete, mindestens null Sekunden lange Diff
 
 ## Edit Plan
 
-Der Entwurf startet mit der aktuellen ETA und den ursprünglichen Einstellungen. Bei gegenüber der ursprünglichen Planung geänderter ETA werden die Teilpausen mit den Standardwerten neu aufgeteilt. Die Vorschau berechnet alles ab ATO neu. Erst nach Bestätigung ersetzt sie den aktiven Plan einschliesslich aller begonnenen und abgeschlossenen Pausen. Frühere ETA-Updates werden dann nicht mehr angewendet.
+Der Entwurf startet mit der aktuellen ETA und den ursprünglichen Einstellungen. Bei gegenüber der ursprünglichen Planung geänderter ETA werden die Teilpausen mit den Standardwerten neu aufgeteilt. Die Vorschau berechnet alles ab ATO neu. Apply Full Plan ersetzt sofort den aktiven Plan einschliesslich aller begonnenen und abgeschlossenen Pausen. Frühere ETA-Updates werden dann nicht mehr angewendet.

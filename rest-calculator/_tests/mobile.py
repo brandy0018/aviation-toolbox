@@ -29,14 +29,22 @@ try:
             page.fill('#eta','2230')
             for i in [2,1,0]:
                 page.locator('select').nth(i).select_option('3')
-            page.fill('#part01','0140')
+            def overwrite(field, digits, expected):
+                page.tap(field)
+                page.keyboard.type(digits)
+                assert page.input_value(field)==expected,field
+            overwrite('#ato','1000','10:00')
+            overwrite('#offset0','12','12')
+            overwrite('#offset0','15','15')
+            overwrite('#final','30','30')
+            overwrite('#part01','0140','01:40')
             assert page.input_value('#part00')=='01:40'
             for name in ['planning','live']:
                 if name=='live':
                     page.tap('#activate')
                     page.wait_for_selector('#hero b')
                     assert page.locator('#hero b').bounding_box()['y']<height
-                    page.fill('#newTime','2300')
+                    overwrite('#newTime','2300','2300')
                     page.tap('#update button')
                     assert '23:00' in page.inner_text('#times')
                 for w,h in [(height,width),(width,height)]:
@@ -68,6 +76,13 @@ try:
             assert page.is_visible('#hero')
             page.tap('#planning')
             assert page.is_disabled('#activate')
+            page.tap('#reset')
+            page.reload()
+            assert page.is_disabled('#live')
+            assert page.input_value('#ato')==page.input_value('#eta')==''
+            assert page.input_value('#final')=='30'
+            assert page.input_value('#offset0')=='15'
+            assert page.locator('select').first.input_value()=='1'
             page.close()
             print(width, 'portrait and landscape OK')
         browser.close()
