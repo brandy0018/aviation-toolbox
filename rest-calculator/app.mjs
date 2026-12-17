@@ -474,8 +474,10 @@ function results(plan, now) {
     "</section>";
 }
 function table(body) {
+  const named = (live && base ? base : d).names.some(Boolean);
   return (
-    "<table><thead><tr><th>Rest</th><th>Duration</th><th>Start</th><th>Wake-up</th><th>End</th></tr></thead><tbody>" +
+    (named ? '<table class="named">' : "<table>") +
+    "<thead><tr><th>Rest</th><th>Duration</th><th>Start</th><th>Wake-up</th><th>End</th></tr></thead><tbody>" +
     body +
     "</tbody></table>"
   );

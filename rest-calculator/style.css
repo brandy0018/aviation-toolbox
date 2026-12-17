@@ -523,3 +523,7 @@ td .tag {
   text-transform: none;
   overflow-wrap: anywhere;
 }
+
+.named td .tag {
+  width: 100%;
+}

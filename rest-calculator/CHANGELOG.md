@@ -1,3 +1,7 @@
+# 1.2.2 · 2026-12-17
+
+Gleich breite Namensfelder im Rest Schedule in Planning und Live.
+
 # 1.2.1 · 2026-12-17
 
 Kompakte ETA-Zeile mit Freigabe bei geänderter Uhrzeit. Zeitplan direkt unter der Timeline, aktive Zeile ohne Pfeil.

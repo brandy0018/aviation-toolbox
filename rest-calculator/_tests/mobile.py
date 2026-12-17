@@ -66,6 +66,8 @@ try:
                 for w,h in [(height,width),(width,height)]:
                     page.set_viewport_size(dict(width=w,height=h))
                     assert page.locator('tbody tr').count()==9
+                    widths = page.locator("tbody .tag").evaluate_all("tags => tags.map(t => t.getBoundingClientRect().width)")
+                    assert len(set(widths)) == 1, (name, w, widths)
                     if name=='planning':
                         assert page.evaluate("""[...document.querySelectorAll('#crew .row')].every(row=>{
                             const cells=[...row.querySelectorAll(':scope > .tag,:scope > label > :is(select,output,input)')]
