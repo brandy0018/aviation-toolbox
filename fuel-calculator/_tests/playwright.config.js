@@ -1,7 +1,7 @@
 const { defineConfig } = require('@playwright/test');
 const { existsSync } = require('node:fs');
 
-const baseURL = 'http://127.0.0.1:4173/fuel-calculator/';
+const baseURL = 'http://127.0.0.1:4173/aviation-toolbox/fuel-calculator/';
 module.exports = defineConfig({
   workers: 1,
   reporter: 'list',

@@ -19,7 +19,7 @@ Der Projektinhaber hat die folgenden Vorgaben bestätigt. Die IDs dienen der Zuo
 - **P01** Der Fuel Calculator unterstützt die Planung. Zugelassene flugbetriebliche Planungssysteme und die eigenständige Überprüfung der Ergebnisse bleiben erforderlich.
 - **P02** Ohne Serverlogik, externe Laufzeit-CDNs oder Übertragung von OFP-Bildern und Flugdaten an externe Dienste arbeiten. Nach vollständiger Installation müssen Start, Eingabe, Berechnung, Import und OCR auch ohne Netz funktionieren.
 - **P03** Safari auf iPad und iPhone, Chrome, Edge und die installierte PWA unterstützen. Bestehende LocalStorage-Daten möglichst über Updates hinweg erhalten.
-- **P04** GitHub Pages, bisherige Adresse und installierte PWAs vorerst erhalten. Entwicklung über Codex und GitHub ohne lokalen Computer ermöglichen. Framework und Backend bedürfen vorheriger Zustimmung.
+- **P04** GitHub Pages unter `/aviation-toolbox/fuel-calculator/`. Einmalige Neuinstallation ohne Datenübernahme für 1.36.0. Entwicklung über Codex und GitHub ohne lokalen Computer ermöglichen. Framework und Backend bedürfen vorheriger Zustimmung.
 - **P05** [Arbeits- und Versionsregeln](../AGENTS.md) einhalten. Für den Fuel Calculator gilt die dort dokumentierte Dauerfreigabe des Projektinhabers nach bestandenen Prüfungen.
 - **P06** Fuel Calculator als erstes Fachmodul erhalten. Weitere Tools später modular ergänzen. Keine sofortige Neuentwicklung. [Phasenfolge](ROADMAP.md) beachten.
 

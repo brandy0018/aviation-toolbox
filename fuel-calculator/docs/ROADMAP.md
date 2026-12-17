@@ -1,6 +1,6 @@
 # Weg zur Aviation Toolbox
 
-**Bestätigte Reihenfolge** · Der Fuel Calculator wird das erste Fachmodul. Bestehende Pages-Adresse und installierte PWAs bleiben vorerst erhalten. Keine sofortige Neuentwicklung. Die Phasen beschreiben spätere Aufträge. Die fachlichen Anforderungen einschliesslich Q01–Q05 sind verbindlich abzudecken. Die Nachweise, konkreten Prüffälle und synthetischen Testdaten sind Vorschläge.
+**Bestätigte Reihenfolge** · Der Fuel Calculator wird das erste Fachmodul. Die Migration auf ein eigenes Pages-Unterverzeichnis mit Neuinstallation ist für 1.36.0 freigegeben. Die interne Modularisierung bleibt zurückgestellt. Keine sofortige Neuentwicklung. Die Phasen beschreiben spätere Aufträge. Die fachlichen Anforderungen einschliesslich Q01–Q05 sind verbindlich abzudecken. Die Nachweise, konkreten Prüffälle und synthetischen Testdaten sind Vorschläge.
 
 | Phase | Ziel | Vorgeschlagener Nachweis |
 |---|---|---|

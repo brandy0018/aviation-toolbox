@@ -2,6 +2,12 @@
 
 ## Unveröffentlicht
 
+### 1.36.0 · 17.12.2026
+
+- Eigenständige Toolbox-PWA mit neuem Installationspfad und vorläufigen FC-Icons. Neuinstallation ohne Übernahme alter Eingaben.
+- Alte Fuel-Registrierung gezielt abmelden, Speicher und Caches trennen, Offline-Kopie bei HTTP-Fehlern schützen.
+- Regressionstests auf den neuen Pfad umgestellt und um Update-, Isolations- und Offline-Prüfungen erweitert. Rechenregeln unverändert.
+
 ### 1.35.3 · 14.12.2026
 
 - OFP-Prüfung auf schmalen Displays pro Feld gruppiert. Altwert, Differenz, Eingabe, Zoom und Status bleiben zusammen sichtbar.
