@@ -25,11 +25,12 @@ const fresh = () => ({
   manual: {},
   offsets: [15, 15, 15],
   final: 30,
-  light: false,
+
   history: [],
   active: false,
 });
 let d = fresh(),
+  base = null, // Saved active inputs while d holds a replacement draft.
   active,
   draft,
   live = false,
@@ -54,44 +55,62 @@ function initial() {
 function save() {
   if (damaged) return;
   try {
-    localStorage.setItem(key, JSON.stringify(d));
+    localStorage.setItem(
+      key,
+      JSON.stringify(base ? { ...base, pending: d } : d),
+    );
     $("storage").textContent = "";
   } catch {
     $("storage").textContent = "Storage unavailable. Changes may be lost.";
   }
 }
+function validate(data) {
+  if (
+    !["day", "ato", "eta"].every((k) => typeof data[k] === "string") ||
+    Object.getPrototypeOf(data.manual) !== Object.prototype ||
+    !Object.keys(data.manual).every(
+      (k) =>
+        ["0", "1", "2"].includes(k) && data.manual[k].length === data.counts[k],
+    ) ||
+    !Object.entries(fresh()).every(([k, v]) => typeof data[k] === typeof v) ||
+    !Array.isArray(data.history) ||
+    !data.manual ||
+    ![data.counts, data.offsets].every(
+      (a) => Array.isArray(a) && a.length === 3,
+    ) ||
+    !data.counts.every((n) => [1, 2, 3].includes(n)) ||
+    ![...data.offsets, data.final].every(
+      (n) => n === null || Number.isFinite(n),
+    ) ||
+    !Object.values(data.manual).every(
+      (a) =>
+        Array.isArray(a) && a.every((n) => n === null || Number.isFinite(n)),
+    )
+  )
+    throw Error();
+}
 try {
   const raw = localStorage.getItem(key);
   if (raw !== null) {
     const data = JSON.parse(raw);
-    if (
-      !["day", "ato", "eta"].every((k) => typeof data[k] === "string") ||
-      Object.getPrototypeOf(data.manual) !== Object.prototype ||
-      !Object.keys(data.manual).every(
-        (k) =>
-          ["0", "1", "2"].includes(k) &&
-          data.manual[k].length === data.counts[k],
-      ) ||
-      !Object.keys(d).every((k) => typeof data[k] === typeof d[k]) ||
-      !Array.isArray(data.history) ||
-      !data.manual ||
-      ![data.counts, data.offsets].every(
-        (a) => Array.isArray(a) && a.length === 3,
-      ) ||
-      !data.counts.every((n) => [1, 2, 3].includes(n)) ||
-      ![...data.offsets, data.final].every(
-        (n) => n === null || Number.isFinite(n),
-      ) ||
-      !Object.values(data.manual).every(
-        (a) =>
-          Array.isArray(a) && a.every((n) => n === null || Number.isFinite(n)),
-      )
-    )
-      throw Error();
+    validate(data);
+    delete data.light;
+    const pending = data.pending;
+    delete data.pending;
     d = data;
     if (d.active) {
       active = d.history.reduce((p, h) => adjust(p, h.eta, h.now), initial());
       live = true;
+      if (pending) {
+        try {
+          validate(pending);
+          if (pending.active || pending.history.length) throw Error();
+          base = d;
+          d = pending;
+        } catch {
+          alert("Could not restore edits. The active plan is unchanged.");
+        }
+      }
     } else if (d.history.length) throw Error();
   }
 } catch {
@@ -100,15 +119,6 @@ try {
   $("storage").textContent =
     "Cannot restore saved data. Reset to discard it and enable saving.";
 }
-function theme() {
-  document.documentElement.classList.toggle("light", d.light);
-  $("theme").textContent = d.light ? "Dark mode" : "Light mode";
-}
-$("theme").onclick = () => {
-  d.light = !d.light;
-  theme();
-  save();
-};
 $("reset").onclick = () => {
   if (
     !confirm(
@@ -116,7 +126,8 @@ $("reset").onclick = () => {
     )
   )
     return;
-  d = { ...fresh(), light: d.light };
+  d = fresh();
+  base = null;
   damaged = false;
   active = null;
   live = false;
@@ -134,7 +145,7 @@ function field(label, id, value, type = "number", locked = false) {
     '" value="' +
     value +
     '" ' +
-    (locked || active ? "disabled" : "") +
+    (locked || d.active ? "disabled" : "") +
     "></label>"
   );
 }
@@ -164,7 +175,7 @@ function configure() {
     $("crew").append(row);
     const select = row.querySelector("select");
     select.value = count;
-    select.disabled = !!active;
+    select.disabled = d.active;
     select.onchange = () => {
       d.counts[p] = +select.value;
       delete d.manual[p];
@@ -226,10 +237,12 @@ function evaluate() {
         ? e.message
         : "Enter ATO and ETA to calculate the schedule.";
   }
-  $("activate").disabled = !draft || !!active || damaged;
-  $("activate").textContent = active
-    ? "Original plan locked · Update ETA in Live"
-    : "Activate Rest Plan";
+  $("activate").disabled = !draft || d.active || damaged;
+  $("activate").textContent = d.active
+    ? "Original plan locked · Select Edit Plan"
+    : base
+      ? "Apply Full Plan"
+      : "Activate Rest Plan";
   if (!live) results(draft);
   save();
 }
@@ -259,7 +272,33 @@ for (const id of ["ato", "eta", "final"]) {
     refresh();
   };
 }
+$("edit").onclick = () => {
+  if (!base) {
+    base = d;
+    d = structuredClone(base);
+    d.active = false;
+    d.history = [];
+    d.eta = time(active.eta);
+    if (clockInput(base.eta) !== d.eta) d.manual = {};
+  } else if (!live) {
+    d = base;
+    base = null;
+    live = true;
+    render();
+    return;
+  }
+  live = false;
+  render();
+};
 $("activate").onclick = () => {
+  if (
+    base &&
+    !confirm(
+      "Replace the active plan? All rests, including completed and current rests, will be recalculated from ATO.",
+    )
+  )
+    return;
+  base = null;
   active = initial();
   d.day = date(active.ato);
   d.active = true;
@@ -281,7 +320,18 @@ $("update").onsubmit = (e) => {
       eta: arrivalAfter(active.ato, $("newTime").value),
       now: Date.now(),
     };
-    active = adjust(active, h.eta, h.now);
+    const updated = adjust(active, h.eta, h.now);
+    if (base) {
+      if (
+        !confirm(
+          "Discard your pending edits and update ETA on the active plan?",
+        )
+      )
+        return;
+      d = base;
+      base = null;
+    }
+    active = updated;
     d.history.push(h);
     save();
     render();
@@ -416,7 +466,14 @@ function tick() {
 function render() {
   window.scrollTo(0, 0);
 
-  theme();
+  $("edit").hidden = !active;
+  $("edit").textContent = base
+    ? live
+      ? "Resume Edit"
+      : "Cancel Edit"
+    : "Edit Plan";
+  $("editNotice").hidden = !base;
+  $("planning").textContent = base ? "Draft" : "Planning";
   $("draft").hidden = live;
   $("monitor").hidden = !live;
   $("live").disabled = !active;
@@ -424,7 +481,7 @@ function render() {
   $("live").setAttribute("aria-pressed", live);
   for (const id of ["ato", "eta", "final"]) {
     $(id).value = d[id] ?? "";
-    $(id).disabled = !!active;
+    $(id).disabled = d.active;
   }
   if (live) {
     $("times").innerHTML = ["ato", "eta"]

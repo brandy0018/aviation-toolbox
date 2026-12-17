@@ -13,3 +13,7 @@ Begonnene Pausen (Start ≤ jetzt) bleiben fest. Ab dem letzten festen Ende bzw.
 Ohne zukünftige Pausen bleiben alle Grenzen fest. Nur ETA und finales Wake-up ändern sich. Abweichung vom festen Ende erzeugt eine Warnung. Bei späterer ETA zeigt Live nach festem Ende die verbleibende Zeit bis ETA ohne zusätzliche Pause. Ab ETA gilt Flight Complete.
 
 Countdown = auf volle Sekunden aufgerundete, mindestens null Sekunden lange Differenz zwischen Ziel und Systemzeit. Ab Wake-up ist das Ziel das Pausenende. Am Ende beginnt sofort die nächste Pause.
+
+## Edit Plan
+
+Der Entwurf startet mit der aktuellen ETA und den ursprünglichen Einstellungen. Bei gegenüber der ursprünglichen Planung geänderter ETA werden die Teilpausen mit den Standardwerten neu aufgeteilt. Die Vorschau berechnet alles ab ATO neu. Erst nach Bestätigung ersetzt sie den aktiven Plan einschliesslich aller begonnenen und abgeschlossenen Pausen. Frühere ETA-Updates werden dann nicht mehr angewendet.

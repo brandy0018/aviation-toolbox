@@ -9,17 +9,7 @@
   --red: #ff9999;
   --amber: #ffbf59;
 }
-.light {
-  color-scheme: light;
-  --bg: #edf2f6;
-  --card: white;
-  --edge: #c5d2dd;
-  --text: #132331;
-  --sub: #465967;
-  --blue: #005b9b;
-  --red: #ac1616;
-  --amber: #914e00;
-}
+
 * {
   box-sizing: border-box;
   min-width: 0;
@@ -416,4 +406,12 @@ html {
     calc(100% - 7px) center;
   background-size: 5px 5px;
   background-repeat: no-repeat;
+}
+
+#editNotice {
+  color: var(--amber);
+  margin-top: 0;
+}
+#edit {
+  white-space: nowrap;
 }

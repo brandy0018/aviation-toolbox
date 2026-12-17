@@ -13,7 +13,8 @@
   <body>
     <header>
       <h1>Rest Calculator</h1>
-      <button id="theme">Light mode</button><button id="reset">Reset</button>
+      <button id="edit" hidden>Edit Plan</button
+      ><button id="reset">Reset</button>
     </header>
     <nav>
       <button id="planning">Planning</button
@@ -22,6 +23,10 @@
     <p role="alert" id="storage"></p>
     <main>
       <div id="draft">
+        <p id="editNotice" hidden>
+          Editing a copy. Applying changes recalculates all rests, including
+          completed and current rests.
+        </p>
         <section>
           <h2>Flight Data · UTC</h2>
           <div class="grid">
@@ -80,7 +85,7 @@
       <div id="results"></div>
     </main>
     <footer>
-      Rest Calculator 1.0.1 · Last update 2026-12-17 <span id="offline"></span>
+      Rest Calculator 1.1.0 · Last update 2026-12-17 <span id="offline"></span>
     </footer>
   </body>
 </html>

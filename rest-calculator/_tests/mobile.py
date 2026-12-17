@@ -58,7 +58,14 @@ try:
                     el=>!el.offsetWidth || el.offsetHeight>=44)""")
                 if width==375:
                     page.screenshot(path='/tmp/phone-'+name+'.png',full_page=True)
-            page.tap('#theme')
+            assert page.locator('#theme').count()==0
+            page.tap('#edit')
+            assert page.is_enabled('#ato')
+            page.fill('#offset0','10')
+            assert page.is_enabled('#activate')
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            page.tap('#edit')
+            assert page.is_visible('#hero')
             page.tap('#planning')
             assert page.is_disabled('#activate')
             page.close()

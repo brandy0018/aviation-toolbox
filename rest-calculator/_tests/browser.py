@@ -69,6 +69,29 @@ with sync_playwright() as pw:
         for tab in ['#planning','#live']:
             p.click(tab)
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(width,tab)
+    # Editing after a live ETA update starts from the current arrival.
+    p.click('#edit')
+    assert p.input_value('#eta')=='22:00'
+    p.fill('#ato','11:00')
+    p.fill('#offset0','999')
+    assert p.is_disabled('#activate')
+    p.fill('#offset0','10')
+    p.click('#live')
+    assert '10:00' in p.inner_text('#times')
+    p.reload()
+    assert '10:00' in p.inner_text('#times')
+    p.click('#edit')
+    assert p.input_value('#ato')=='11:00'
+    p.once('dialog',lambda dialog:dialog.dismiss())
+    p.click('#activate')
+    assert p.is_visible('#editNotice')
+    p.once('dialog',lambda dialog:dialog.accept())
+    p.click('#activate')
+    p.reload()
+    assert '11:00' in p.inner_text('#times')
+    assert p.input_value('#newTime')=='22:00'
+    assert p.locator('tbody tr').first.locator('td').all_inner_texts()==['W1','02:50','11:00','13:40','13:50']
+    assert p.locator('tbody tr').nth(1).locator('td').nth(2).inner_text()=='13:50'
     p.evaluate("localStorage.setItem('aviation-toolbox:rest-calculator:state:v1','{')")
     p.reload()
     p.wait_for_selector('#storage')
