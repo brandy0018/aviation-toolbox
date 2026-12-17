@@ -76,7 +76,11 @@ export function plan(ato, eta, counts, manual, offsets, final) {
   for (let i = 0; i < 3; i++)
     pilots.forEach((name, p) => {
       if (i < counts[p])
-        items.push({ id: name + (i + 1), p, duration: parts[p][i] });
+        items.push({
+          id: counts[p] === 1 ? name : name + (i + 1),
+          p,
+          duration: parts[p][i],
+        });
     });
   return {
     ato,

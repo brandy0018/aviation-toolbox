@@ -7,3 +7,5 @@ Eigenständige englische Offline-PWA für W, X und V auf iPad, iPhone und Deskto
 Die App zeigt nur UTC-Uhrzeiten. In Live steht die Timeline direkt unter dem Countdown. Aktive Pläne werden aus gesperrten Eingaben und der chronologischen Liste der ETA-Änderungen mit ihren UTC-Zeitpunkten rekonstruiert. Planning zeigt die ursprüngliche Berechnung. Reset und Apply Full Plan wirken sofort ohne Rückfrage. Antippen markiert den gesamten Eingabewert. Wake-up-Zeiten sind amberfarben. Die Oberfläche ist durchgehend dunkel.
 
 Lokaler Schlüssel `aviation-toolbox:rest-calculator:state:v1`. Manifest-ID, Start und Worker-Scope sind relativ zum App-Verzeichnis. Der Worker lädt die lokale Ressourcenliste bei der Installation atomar in einen Cache mit Präfix `aviation-toolbox-rest-calculator-` und Versionsnummer. Er liefert die gespeicherte Fassung bevorzugt aus und entfernt nur ältere eigene Caches. Keine externen Laufzeitressourcen.
+
+Einzelpausen tragen nur den Pilotbuchstaben. Bei mehreren Pausen desselben Piloten bleibt die Nummerierung erhalten. Update ETA erhält die Scrollposition.

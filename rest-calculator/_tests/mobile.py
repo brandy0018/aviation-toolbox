@@ -45,7 +45,12 @@ try:
                     page.wait_for_selector('#hero b')
                     assert page.locator('#hero b').bounding_box()['y']<height
                     overwrite('#newTime','2300','2300')
+                    page.eval_on_selector('#update button',"el=>el.scrollIntoView({block:'start'})")
+                    before=page.evaluate('window.scrollY')
+                    assert before>0
                     page.tap('#update button')
+                    assert page.evaluate('window.scrollY')==before
+                    assert page.inner_text('tbody tr:last-child td:last-child')=='23:00'
                     assert '23:00' in page.inner_text('#times')
                 for w,h in [(height,width),(width,height)]:
                     page.set_viewport_size(dict(width=w,height=h))

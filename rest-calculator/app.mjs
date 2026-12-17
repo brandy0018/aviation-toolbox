@@ -342,7 +342,7 @@ $("update").onsubmit = (e) => {
     active = updated;
     d.history.push(h);
     save();
-    render();
+    render({ preserveScroll: true });
   } catch (e) {
     $("conflict").textContent = "ETA unchanged. " + e.message;
   }
@@ -471,8 +471,8 @@ function tick() {
       : "";
   results(active, complete ? Infinity : ms / 60000);
 }
-function render() {
-  window.scrollTo(0, 0);
+function render({ preserveScroll = false } = {}) {
+  if (!preserveScroll) window.scrollTo(0, 0);
 
   $("edit").hidden = !active;
   $("edit").textContent = base
@@ -480,7 +480,6 @@ function render() {
       ? "Resume Edit"
       : "Cancel Edit"
     : "Edit Plan";
-  $("editNotice").hidden = !base;
   $("planning").textContent = base ? "Draft" : "Planning";
   $("draft").hidden = live;
   $("monitor").hidden = !live;

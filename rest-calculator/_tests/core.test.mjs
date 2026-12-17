@@ -112,3 +112,15 @@ test("fixed final rest", () => {
     assert.equal(q.eta, eta);
   }
 });
+test("only pilots with multiple rests have numbered labels", () => {
+  const p = build([1, 2, 2]);
+  const labels = ["W", "X1", "V1", "X2", "V2"];
+  assert.deepEqual(
+    p.rows.map((r) => r.id),
+    labels,
+  );
+  assert.deepEqual(
+    adjust(p, t("22:00"), t("15:00") * 60000).rows.map((r) => r.id),
+    labels,
+  );
+});

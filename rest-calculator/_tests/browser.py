@@ -84,7 +84,8 @@ with sync_playwright() as pw:
     assert p.input_value('#ato')=='11:00'
     dialogs=[]
     p.on('dialog',lambda dialog:(dialogs.append(dialog.message),dialog.dismiss()))
-    assert p.is_visible('#editNotice')
+    assert p.locator('#editNotice').count()==0
+    assert p.inner_text('#activate')=='Apply Full Plan'
     p.click('#activate')
     assert not dialogs and p.is_visible('#hero')
     assert p.eval_on_selector('#hero .grid strong','el=>getComputedStyle(el).color')=='rgb(255, 191, 89)'
@@ -105,7 +106,10 @@ with sync_playwright() as pw:
     p.fill('#eta','1000')
     assert p.locator('input[type=date],sup').count()==0
     p.click('#activate')
-    assert 'W1' in p.inner_text('#hero')
+    assert p.inner_text('#hero h2')=='W — ON REST'
+    assert p.locator('tbody .tag').all_inner_texts()==['W','X','V']
+    assert p.locator('#liveTimeline .bar').all_inner_texts()==['W','X','V']
+    assert p.inner_text('#hero .grid small:last-child strong')=='X'
     p.fill('#newTime','0930')
     p.click('#update button')
     assert '09:30' in p.inner_text('#times')

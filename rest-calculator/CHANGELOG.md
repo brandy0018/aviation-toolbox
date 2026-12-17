@@ -1,3 +1,7 @@
+# 1.1.2 · 2026-12-17
+
+Einzelpausen ohne Nummer, Scrollposition bei Update ETA erhalten und Bearbeitungshinweis entfernt.
+
 # 1.1.1 · 2026-12-17
 
 Einmaliges Antippen markiert den Eingabewert. Reset und Apply Full Plan wirken direkt. Wake-up-Zeiten sind farblich hervorgehoben.
