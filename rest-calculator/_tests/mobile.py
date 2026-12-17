@@ -39,6 +39,16 @@ try:
             overwrite('#final','30','30')
             overwrite('#part01','0140','01:40')
             assert page.input_value('#part00')=='01:40'
+            def rename(i, value):
+                page.locator('#crew .tag').nth(i).tap()
+                page.fill('#pilotName',value)
+                page.tap('#saveName')
+            rename(0,'Alexandra')
+            rename(1,'Maximilian')
+            rename(2,'Sophie')
+            page.reload()
+            assert page.locator('#crew .tag').all_inner_texts()==['Alexandra','Maximilian','Sophie']
+            assert page.locator('tbody .tag').first.inner_text()=='Alexandra 1'
             for name in ['planning','live']:
                 if name=='live':
                     page.tap('#activate')
@@ -52,6 +62,7 @@ try:
                     assert page.evaluate('window.scrollY')==before
                     assert page.inner_text('tbody tr:last-child td:last-child')=='23:00'
                     assert '23:00' in page.inner_text('#times')
+                    assert 'Maximilian 2' in page.inner_text('#hero')
                 for w,h in [(height,width),(width,height)]:
                     page.set_viewport_size(dict(width=w,height=h))
                     assert page.locator('tbody tr').count()==9
@@ -59,7 +70,7 @@ try:
                         assert page.evaluate("""[...document.querySelectorAll('#crew .row')].every(row=>{
                             const cells=[...row.querySelectorAll(':scope > .tag,:scope > label > :is(select,output,input)')]
                             const boxes=cells.map(el=>el.getBoundingClientRect())
-                            return boxes.length===4 && boxes[0].width===44 &&
+                            return boxes.length===4 && boxes[0].width>=86 &&
                                 boxes.every(b=>b.height===44 && b.top===boxes[0].top)
                         })"""),w
                     else:
@@ -72,6 +83,9 @@ try:
                 if width==375:
                     page.screenshot(path='/tmp/phone-'+name+'.png',full_page=True)
             assert page.locator('#theme').count()==0
+            page.tap('#planning')
+            rename(0,'')
+            assert page.locator('tbody .tag').first.inner_text()=='W1'
             page.tap('#edit')
             assert page.is_enabled('#ato')
             page.fill('#offset0','10')
@@ -85,6 +99,7 @@ try:
             page.reload()
             assert page.is_disabled('#live')
             assert page.input_value('#ato')==page.input_value('#eta')==''
+            assert page.locator('#crew .tag').all_inner_texts()==['W','X','V']
             assert page.input_value('#final')=='30'
             assert page.input_value('#offset0')=='15'
             assert page.locator('select').first.input_value()=='1'

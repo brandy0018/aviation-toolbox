@@ -392,7 +392,7 @@ html {
   padding: 0;
 }
 #crew .row > .tag {
-  flex: 0 0 44px;
+  flex: 0 0 clamp(86px, 26%, 120px);
 }
 #crew select {
   appearance: none;
@@ -419,3 +419,68 @@ td:nth-child(4),
   color: var(--amber);
   font-weight: 700;
 }
+#nameDialog {
+  width: min(340px, 92%);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  color: var(--text);
+  background: var(--card);
+}
+#nameDialog::backdrop {
+  background: #000a;
+}
+#nameForm {
+  display: block;
+  margin: 0;
+}
+#nameForm .line {
+  margin: 16px 0 0;
+}
+#saveName {
+  background: var(--blue);
+  color: var(--bg);
+  flex: 1;
+}
+#crew .tag,
+.parts label,
+#hero strong,
+td .tag {
+  overflow-wrap: anywhere;
+}
+.parts {
+  align-items: flex-end;
+}
+.bar {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.track + .line small:nth-child(2) {
+  flex: 1;
+  text-align: center;
+}
+.track + .line span {
+  display: inline-block;
+}
+td .tag {
+  white-space: normal;
+  max-width: 130px;
+}
+@media (max-width: 500px) {
+  #crew .tag {
+    font-size: 13px;
+  }
+  #crew output {
+    font-size: 15px;
+  }
+  td .tag {
+    max-width: clamp(70px, 24vw, 112px);
+    font-size: 12px;
+  }
+  #hero .grid small:last-child strong {
+    font-size: 15px;
+  }
+  .track + .line small:nth-child(2) {
+    flex-basis: 100%;
+  }
+}
+#hero h2 { text-transform: none; overflow-wrap: anywhere; }

@@ -52,7 +52,10 @@
               type="text"
               inputmode="numeric"
           /></label>
-          <small>Rest durations in HH:MM · W bonus 60 min</small>
+          <small
+            >Rest durations in HH:MM · <span id="bonusPilot">W</span> bonus 60
+            min</small
+          >
         </section>
         <p id="error" role="alert"></p>
         <button id="activate" class="primary">Activate Rest Plan</button>
@@ -80,8 +83,29 @@
       </div>
       <div id="results"></div>
     </main>
+    <dialog id="nameDialog" aria-labelledby="nameTitle">
+      <form id="nameForm">
+        <h2 id="nameTitle">Pilot name</h2>
+        <label
+          >Name (optional, up to 10 characters)
+          <input
+            id="pilotName"
+            type="text"
+            maxlength="10"
+            autocomplete="off"
+            autocapitalize="words"
+            autofocus
+          />
+        </label>
+        <div class="line">
+          <button type="button" id="clearName">Clear</button
+          ><button type="button" id="cancelName">Cancel</button
+          ><button type="submit" id="saveName">Save</button>
+        </div>
+      </form>
+    </dialog>
     <footer>
-      Rest Calculator 1.1.2 · Last update 2026-12-17 <span id="offline"></span>
+      Rest Calculator 1.2.0 · Last update 2026-12-17 <span id="offline"></span>
     </footer>
   </body>
 </html>

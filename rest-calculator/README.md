@@ -1,4 +1,4 @@
-# Rest Calculator 1.1.2
+# Rest Calculator 1.2.0
 
 Eigenständige Offline-PWA für drei Piloten. Nur visuelle Planung, keine Alarme und keine flugbetriebliche oder regulatorische Bewertung.
 
@@ -18,3 +18,5 @@ Siehe [Anforderungen](docs/REQUIREMENTS.md), [Berechnung](docs/CALCULATIONS.md),
 Für die mobile Touch-Prüfung zusätzlich `python3 _tests/mobile.py` ausführen.
 
 Edit Plan öffnet einen separat gespeicherten Entwurf mit aktueller ETA. Live zeigt weiterhin den aktiven Plan. Resume Edit setzt die Bearbeitung fort. Cancel Edit verwirft den Entwurf. Apply Full Plan ersetzt sofort den gesamten Plan ab ATO. Bei geänderter Flugzeit gelten zunächst die Standardaufteilungen. Update ETA in Live schützt weiterhin begonnene Pausen.
+
+In Planning die farbige Pilotenposition antippen, bis zu zehn Zeichen eingeben und Save wählen. Clear und Save stellen das Kürzel wieder her. Namen bleiben lokal beim Plan gespeichert und werden mit Reset gelöscht.

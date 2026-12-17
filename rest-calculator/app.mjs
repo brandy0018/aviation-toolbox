@@ -22,6 +22,7 @@ const fresh = () => ({
   ato: "",
   eta: "",
   counts: [1, 1, 1],
+  names: ["", "", ""],
   manual: {},
   offsets: [15, 15, 15],
   final: 30,
@@ -65,6 +66,13 @@ function save() {
   }
 }
 function validate(data) {
+  // Plans saved before 1.2.0 have no optional names.
+  if (
+    !Array.isArray(data.names) ||
+    data.names.length !== 3 ||
+    !data.names.every((n) => typeof n === "string" && n.length <= 10)
+  )
+    data.names = fresh().names;
   if (
     !["day", "ato", "eta"].every((k) => typeof data[k] === "string") ||
     Object.getPrototypeOf(data.manual) !== Object.prototype ||
@@ -164,6 +172,42 @@ function field(label, id, value, type = "text", locked = false) {
     "></label>"
   );
 }
+function escapeName(name) {
+  return name
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+function restLabel(row) {
+  const state = live && base ? base : d;
+  const name = state.names[row.p];
+  const suffix = row.id.slice(1);
+  return name ? escapeName(name) + (suffix ? " " + suffix : "") : row.id;
+}
+let selectedPilot;
+function editName(p) {
+  selectedPilot = p;
+  $("nameTitle").textContent = "Pilot " + pilots[p];
+  $("pilotName").value = d.names[p];
+  $("pilotName").placeholder = pilots[p];
+  $("nameDialog").showModal();
+  $("pilotName").select();
+}
+$("cancelName").onclick = () => $("nameDialog").close();
+$("clearName").onclick = () => {
+  $("pilotName").value = "";
+  $("pilotName").focus();
+};
+$("nameForm").onsubmit = (event) => {
+  event.preventDefault();
+  d.names[selectedPilot] = $("pilotName").value.trim();
+  $("nameDialog").close();
+  refresh();
+  $("crew")
+    .querySelectorAll(".tag")
+    [selectedPilot].focus({ preventScroll: true });
+};
 function configure() {
   let sums = [];
   $("flight").textContent = "—";
@@ -173,21 +217,28 @@ function configure() {
     $("flight").textContent = duration(e - a);
   } catch {}
   $("crew").replaceChildren();
-  pilots.forEach((name, p) => {
+  $("bonusPilot").textContent = d.names[0] || pilots[0];
+  pilots.forEach((position, p) => {
+    const name = escapeName(d.names[p] || position);
     const count = d.counts[p],
       total = sums[p];
     const row = document.createElement("div");
     row.className = "row p" + p;
     row.innerHTML =
-      '<span class="tag">' +
+      '<button type="button" class="tag" aria-haspopup="dialog" aria-label="Edit pilot ' +
+      position +
+      " name: " +
       name +
-      '</span><label>Rests<select aria-label="' +
+      '">' +
+      name +
+      '</button><label>Rests<select aria-label="' +
       name +
       ' number of rests"><option>1</option><option>2</option><option>3</option></select></label><label>Total rest<output>' +
       duration(total) +
       "</output></label>" +
       field("Wake (min)", "offset" + p, d.offsets[p] ?? "");
     $("crew").append(row);
+    row.querySelector("button").onclick = () => editName(p);
     const select = row.querySelector("select");
     select.value = count;
     select.disabled = d.active;
@@ -207,7 +258,10 @@ function configure() {
     group.innerHTML = parts
       .map((n, i) =>
         field(
-          name + (i + 1) + (i === 0 && count === 3 ? " · auto" : ""),
+          name +
+            (d.names[p] ? " " : "") +
+            (i + 1) +
+            (i === 0 && count === 3 ? " · auto" : ""),
           "part" + p + i,
           n === null ? "" : duration(n),
           "text",
@@ -362,7 +416,7 @@ function results(plan, now) {
     .map(
       (r) =>
         '<span title="' +
-        r.id +
+        restLabel(r) +
         " · " +
         duration(r.duration) +
         '" class="bar p' +
@@ -370,7 +424,7 @@ function results(plan, now) {
         '" style="width:' +
         percent(r.duration) +
         '%">' +
-        (percent(r.duration) >= 6 ? r.id : "") +
+        (percent(r.duration) >= 6 ? restLabel(r) : "") +
         "</span>",
     )
     .join("");
@@ -386,7 +440,7 @@ function results(plan, now) {
         '"><td><span class="tag p' +
         r.p +
         '">' +
-        r.id +
+        restLabel(r) +
         "</span></td>" +
         [duration(r.duration), time(r.start), time(r.wake), time(r.end)]
           .map((s) => "<td>" + s + "</td>")
@@ -401,7 +455,7 @@ function results(plan, now) {
     '</div><div class="line"><small>' +
     time(ato) +
     " UTC</small><small>" +
-    rows.map((r) => r.id).join(" · ") +
+    rows.map((r) => "<span>" + restLabel(r) + "</span>").join(" · ") +
     "</small><small>" +
     time(end) +
     " UTC</small></div></section>";
@@ -428,7 +482,7 @@ function tick() {
   const heading = complete
     ? "FLIGHT COMPLETE"
     : r
-      ? r.id + (phase ? " — WAKE-UP PHASE" : " — ON REST")
+      ? restLabel(r) + (phase ? " — WAKE-UP PHASE" : " — ON REST")
       : next
         ? "BEFORE TAKEOFF"
         : "REST SCHEDULE COMPLETE";
@@ -459,7 +513,7 @@ function tick() {
         '</b><div class="grid">' +
         metric("Wake-up", r ? time(r.wake) : "—") +
         metric("Rest end", r ? time(r.end) : "—") +
-        metric("Next pilot", next?.id ?? "—") +
+        metric("Next pilot", next ? restLabel(next) : "—") +
         "</div>");
   $("warning").textContent =
     last.end !== active.eta

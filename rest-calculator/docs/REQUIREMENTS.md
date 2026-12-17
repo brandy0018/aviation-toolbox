@@ -9,3 +9,5 @@ Die App zeigt nur UTC-Uhrzeiten. In Live steht die Timeline direkt unter dem Cou
 Lokaler Schlüssel `aviation-toolbox:rest-calculator:state:v1`. Manifest-ID, Start und Worker-Scope sind relativ zum App-Verzeichnis. Der Worker lädt die lokale Ressourcenliste bei der Installation atomar in einen Cache mit Präfix `aviation-toolbox-rest-calculator-` und Versionsnummer. Er liefert die gespeicherte Fassung bevorzugt aus und entfernt nur ältere eigene Caches. Keine externen Laufzeitressourcen.
 
 Einzelpausen tragen nur den Pilotbuchstaben. Bei mehreren Pausen desselben Piloten bleibt die Nummerierung erhalten. Update ETA erhält die Scrollposition.
+
+Optionale Pilotennamen ersetzen die Positionskürzel in der Anzeige. Bei mehreren Pausen folgt die Nummer nach einem Leerzeichen. Die Zuordnung W, X, V bleibt intern bestehen. Umbenennen im gesperrten Plan verändert keine Zeiten. Ältere Pläne ohne Namen verwenden weiterhin die Kürzel.

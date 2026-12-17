@@ -1,3 +1,7 @@
+# 1.2.0 · 2026-12-17
+
+Optionale Pilotennamen in Planning, Timeline, Zeitplan und Live. Die Berechnung bleibt positionsbezogen.
+
 # 1.1.2 · 2026-12-17
 
 Einzelpausen ohne Nummer, Scrollposition bei Update ETA erhalten und Bearbeitungshinweis entfernt.

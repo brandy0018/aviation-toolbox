@@ -9,3 +9,5 @@ Aus dem App-Verzeichnis die Befehle in README ausführen. Ausschliesslich synthe
 ## Manuell auf Apple-Geräten
 
 Über HTTPS zum Home-Bildschirm hinzufügen. Offline ready abwarten, Flugmodus aktivieren und kalt starten. ATO am Vortag und ETA nach Mitternacht prüfen. Kleine Bildschirmbreite, Drehung, Tastatur, dunkle Darstellung testen. Während einer Pause sperren, nach dem Übergang öffnen und UTC mit dem Plan vergleichen. Einmal tippen und den Wert überschreiben. Reset ausführen und Standardwerte kontrollieren.
+
+Der mobile Test prüft zusätzlich zehnstellige Namen, Nummerierung, Wiederherstellung nach Neuladen, Umbenennen nach Aktivierung und Zurücksetzen.
