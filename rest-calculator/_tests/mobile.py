@@ -78,8 +78,11 @@ try:
                     else:
                         assert page.locator('#hero + #liveSchedule #liveTimeline .track').is_visible()
                         assert page.locator('.track').count()==1
-                        timeline=page.locator('#liveTimeline section').bounding_box()
-                        schedule=page.locator('#results section').bounding_box()
+                        # Read both boxes in the same frame before the next live refresh.
+                        timeline, schedule = page.evaluate("""() =>
+                            ['#liveTimeline section', '#results section'].map(selector =>
+                                document.querySelector(selector).getBoundingClientRect().toJSON())
+                        """)
                         assert schedule['x']==timeline['x']
                         assert abs(schedule['y']-timeline['y']-timeline['height']-12)<1
                         assert page.eval_on_selector("tr.current", "e=>getComputedStyle(e).boxShadow==='none' && getComputedStyle(e).backgroundColor===getComputedStyle(document.body).backgroundColor")
