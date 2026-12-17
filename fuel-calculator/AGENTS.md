@@ -1,4 +1,4 @@
-# Aviation Toolbox – Arbeitsregeln für das gesamte Repository
+# Arbeitsregeln für den Fuel Calculator
 
 ## Vor jeder Änderung
 
@@ -12,7 +12,7 @@ Q01–Q05 sind fachlich entschieden. Die Sollregeln in REQUIREMENTS.md gelten f�
 ## Technische Leitplanken
 
 - Vollständig clientseitig und nach Installation vollständig offline einschliesslich OCR. Keine Laufzeit-CDNs. Keine OFP-Bilder oder Flugdaten an externe Dienste übermitteln.
-- GitHub Pages, bisherige Adresse und installierte PWAs vorerst erhalten. Bestehende LocalStorage-Daten möglichst erhalten. Safari auf iPad und iPhone sowie Chrome und Edge berücksichtigen.
+- GitHub Pages im eigenen Tool-Verzeichnis. Einmalige Neuinstallation für 1.36.0. Bestehende LocalStorage-Daten möglichst erhalten. Safari auf iPad und iPhone sowie Chrome und Edge berücksichtigen.
 - Framework oder Backend nur mit vorheriger Zustimmung des Projektinhabers. Entwicklung vollständig über Codex und GitHub ermöglichen, ohne lokalen Rechner.
 - [Reihenfolge](docs/ROADMAP.md) einhalten. Referenz sichern, Regressionstests erstellen, bestätigte Fehler gezielt beheben, erst mit ausreichender Abdeckung modularisieren. Kein produktiver TEST-Button.
 
