@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101418"><link rel="manifest" href="manifest.webmanifest"><title>Fuel Calculator</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101418"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><title>Fuel Calculator</title><style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b0e11;color:#f4f6f8}.wrap{max-width:760px;margin:auto;padding:18px 14px 40px}.top{display:flex;justify-content:space-between;align-items:end;margin-bottom:14px}h1{font-size:25px;margin:0}.muted{color:#9aa4ad;font-size:12px}.card{background:#151a1f;border:1px solid #273039;border-radius:16px;padding:14px;margin:12px 0}.card h2{font-size:14px;letter-spacing:.08em;color:#b9c3cc;margin:0 0 12px}.remaining-grid{display:grid;grid-template-columns:1fr;gap:12px;margin:12px 0 12px 6%;width:94%}.remaining-grid .card{margin:0;min-width:0;display:flex;flex-direction:column;overflow:hidden}.fuelrow{display:grid;grid-template-columns:minmax(115px,1fr) 108px 48px 108px 34px;gap:7px;align-items:center;margin:9px 0}.fuelrow input{width:100%;background:#d9dde1;border:1px solid #b8c0c7;border-radius:10px;color:#1b2025;padding:10px;text-align:right;font-size:16px}.fuelrow input.computed-input{background:#0e1216;border-color:#39434d;color:#fff}.fuelrow input.manual-input{background:#d9dde1;border-color:#b8c0c7;color:#1b2025}.calc{font-variant-numeric:tabular-nums;text-align:right;font-weight:650}.unit{color:#aab4bd;font-size:13px}.sum{border-top:1px solid #313a43;margin-top:12px;padding-top:12px;font-weight:750}.remaining-grid .sum{margin-top:auto}.big{font-size:28px}.chosen{outline:2px solid #6d8799}.remf-selected{background:#1b2429;border-color:#536975;box-shadow:inset 3px 0 0 #6d8799}.btn{border:1px solid #4a5965;background:#222a31;color:#fff;border-radius:9px;padding:7px 10px}.warning{background:#3a1717;border-color:#8d3434;padding:10px;border-radius:10px}.ok{background:#13251b;border-color:#2e6846;padding:10px;border-radius:10px}.status{margin-top:8px;font-weight:700}.readonly{background:#0e1216;border:1px solid #39434d;border-radius:10px;padding:10px;text-align:right;color:#fff}.reference-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.refbox label{display:block;font-size:12px;color:#9aa4ad;margin-bottom:6px}.refinput{display:grid;grid-template-columns:1fr 52px;gap:7px;align-items:center}.refinput input{width:100%;background:#d9dde1;border:1px solid #b8c0c7;border-radius:10px;color:#1b2025;padding:11px;text-align:right;font-size:17px}.single{grid-template-columns:minmax(115px,1fr) 108px 48px 108px 34px}.info-time{display:flex;align-items:center;justify-content:flex-end;min-height:40px;padding:0 10px;border:1px solid #39434d;border-radius:10px;background:#0e1216;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}.label-compact{white-space:nowrap}.time-note{font-size:12px;color:#9aa4ad}.fuelrow .spacer{min-height:1px}
 @media(max-width:640px){.fuelrow{grid-template-columns:minmax(85px,1fr) 82px 36px 82px 28px;gap:5px}.fuelrow input{font-size:15px;padding:9px}.unit{font-size:12px}.card{padding:12px}.wrap{max-width:100%}.remaining-grid{gap:8px;margin-left:5%;width:95%}.remaining-grid .fuelrow{grid-template-columns:minmax(54px,.9fr) 58px 28px 58px 24px}.remaining-grid .fuelrow label{font-size:11px}.remaining-grid .fuelrow input,.remaining-grid .readonly{padding:8px 4px;font-size:13px}.remaining-grid .unit{font-size:10px}.remaining-grid .card h2{font-size:10px}.reference-grid{grid-template-columns:1fr 1fr}.info-time{padding:0 6px;font-size:13px}}
 @media(max-width:430px){.remaining-grid{grid-template-columns:1fr;margin-left:4%;width:96%}.remaining-grid .card{padding:8px}.remaining-grid .fuelrow{grid-template-columns:minmax(38px,.8fr) 39px 21px 39px 19px;gap:3px}.remaining-grid .card h2{letter-spacing:.03em}.fuelrow{grid-template-columns:minmax(82px,1fr) 76px 34px 76px 26px}.reference-grid{grid-template-columns:1fr 1fr}}
@@ -839,7 +839,7 @@
   #remfGroupBody .remf-option-heading{font-size:13px}
   #remfGroupBody .fuelrow label{font-size:12px}
 }
-</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.35.3 · Last update: 14.12.2026</div></div><div class="top-actions">
+</style></head><body><div class="wrap"><div class="top"><div><h1>Fuel Calculator</h1><div class="muted">© Stephan Brandstätter (BTEP) - FO B777</div><div class="muted app-meta">Prototype · Version 1.36.0 · Last update: 17.12.2026</div></div><div class="top-actions">
   <div class="rel-control">
     <button class="btn rel-btn" type="button" onclick="changeRel(-1)">&lt;</button>
     <input id="relValue" class="rel-input" type="text" value="RLS 1" readonly aria-label="Release">
@@ -987,7 +987,7 @@ function parseWeight(value){
   const normalized=raw.replace(/[.,](?=\d{3}(?:\D|$))/g,'').replace(',','.');
   return parseFloat(normalized)||0;
 }
-const APP_VERSION='1.35.3'; const STORAGE_KEY='fuelcalc-state-v1.31.5'; // Stable storage key: preserve entered values across app updates.
+const APP_VERSION='1.36.0'; const STORAGE_KEY='aviation-toolbox:fuel-calculator:state:v1'; // Stable storage key: preserve entered values across app updates.
 const persistedInputIds=[
   'minBlock','tripTime','finalFuel','altFuel','ezfw','rtow',
   'gaTime','holdATime','holdBTime',
@@ -1500,7 +1500,22 @@ document.addEventListener('click',event=>{
   if(event.detail>0) selectEditableInput(event.target);
 });
 
-if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');
+async function registerFuelWorker(){
+  const workers=navigator.serviceWorker;
+  const legacy=new URL('/fuel-calculator/',location.origin);
+  if(location.pathname.startsWith('/aviation-toolbox/fuel-calculator/')){
+    try{
+      const old=await workers.getRegistration(legacy.href);
+      const scripts=[old?.active,old?.waiting,old?.installing].filter(Boolean);
+      if(old?.scope===legacy.href && scripts.length &&
+         scripts.every(worker=>worker.scriptURL===legacy.href+'sw.js')){
+        await old.unregister();
+      }
+    }catch(error){ console.warn('Legacy Fuel worker cleanup failed',error); }
+  }
+  await workers.register('./sw.js');
+}
+if('serviceWorker'in navigator) registerFuelWorker().catch(console.error);
 
 loadState();
 applyHoldBMode();
@@ -1938,7 +1953,7 @@ async function importOFPImage(file){
   const engine=await loadOcrEngine();
   if(token!==selectionToken)return;
   $('ofpStatus').textContent='OFP wird lokal analysiert …';
-  const worker=await engine.createWorker('eng',1,{workerPath:'./ocr/worker.min.js',corePath:'./ocr/',langPath:'./ocr/',gzip:true,logger:m=>{if(token===selectionToken&&m.status==='recognizing text')$('ofpStatus').textContent='OCR: '+Math.round((m.progress||0)*100)+' %';}});
+  const worker=await engine.createWorker('eng',1,{workerPath:'./ocr/worker.min.js',corePath:'./ocr/',langPath:'./ocr/',cachePath:'aviation-toolbox:fuel-calculator:ocr:v1',gzip:true,logger:m=>{if(token===selectionToken&&m.status==='recognizing text')$('ofpStatus').textContent='OCR: '+Math.round((m.progress||0)*100)+' %';}});
   try{
    const result=await worker.recognize(file);
    if(token!==selectionToken)return;
