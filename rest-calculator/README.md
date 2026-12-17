@@ -1,4 +1,4 @@
-# Rest Calculator 1.2.2
+# Rest Calculator 1.2.3
 
 Eigenständige Offline-PWA für drei Piloten. Nur visuelle Planung, keine Alarme und keine flugbetriebliche oder regulatorische Bewertung.
 

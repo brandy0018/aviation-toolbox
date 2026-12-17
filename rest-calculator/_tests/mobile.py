@@ -82,6 +82,7 @@ try:
                         schedule=page.locator('#results section').bounding_box()
                         assert schedule['x']==timeline['x']
                         assert abs(schedule['y']-timeline['y']-timeline['height']-12)<1
+                        assert page.eval_on_selector("tr.current", "e=>getComputedStyle(e).boxShadow==='none' && getComputedStyle(e).backgroundColor===getComputedStyle(document.body).backgroundColor")
                         assert page.eval_on_selector('tr.current td:first-child',"e=>getComputedStyle(e,'::before').content")=='none'
                         assert page.locator('#awake').count()==0
                     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(name,w)

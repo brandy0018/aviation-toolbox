@@ -213,7 +213,6 @@ th:first-child {
 .current {
   background: var(--bg);
   font-weight: bold;
-  box-shadow: inset 3px 0 var(--blue);
 }
 #arrivalPanel {
   padding: 10px 14px;

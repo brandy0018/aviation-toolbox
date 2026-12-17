@@ -1,3 +1,7 @@
+# 1.2.3 · 2026-12-17
+
+Aktuelle Pause im Live-Zeitplan ohne senkrechte Linie, mit unveränderter Hintergrundfarbe.
+
 # 1.2.2 · 2026-12-17
 
 Gleich breite Namensfelder im Rest Schedule in Planning und Live.
