@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#101418" />
+    <title>Rest Calculator</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icons/180.png" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Rest Calculator</h1>
+      <button id="theme">Light mode</button><button id="reset">Reset</button>
+    </header>
+    <nav>
+      <button id="planning">Planning</button
+      ><button id="live" disabled>Live</button><strong id="clock"></strong>
+    </nav>
+    <p role="alert" id="storage"></p>
+    <main>
+      <div id="draft">
+        <section>
+          <h2>Flight Data · UTC</h2>
+          <div class="grid">
+            <label
+              >ATO<input
+                type="text"
+                inputmode="numeric"
+                placeholder="HH:MM"
+                maxlength="5"
+                id="ato" /></label
+            ><label
+              >ETA<input
+                type="text"
+                inputmode="numeric"
+                placeholder="HH:MM"
+                maxlength="5"
+                id="eta" /></label
+            ><label>Flight time<output id="flight"></output></label>
+          </div>
+          <div class="line">
+            <label>ATO date <input type="date" id="day" /></label
+            ><small id="arrival"></small>
+          </div>
+        </section>
+        <section>
+          <h2>Rest Configuration</h2>
+          <div id="crew"></div>
+          <label class="line"
+            >Final wake-up before ETA (min)<input
+              id="final"
+              type="number"
+              min="0"
+          /></label>
+          <small>Rest durations in HH:MM · W bonus 60 min</small>
+        </section>
+        <p id="error" role="alert"></p>
+        <button id="activate" class="primary">Activate Rest Plan</button>
+      </div>
+      <div id="monitor" hidden>
+        <section id="hero"></section>
+        <button hidden id="awake" aria-pressed="false">
+          Keep screen awake
+        </button>
+        <section>
+          <h2>Flight Data · UTC</h2>
+          <div id="times"></div>
+          <form id="update">
+            <label>ETA date<input id="newDay" type="date" required /></label
+            ><label
+              >ETA<input
+                id="newTime"
+                type="text"
+                inputmode="numeric"
+                placeholder="HH:MM"
+                maxlength="5"
+                required /></label
+            ><button>Update ETA</button>
+          </form>
+          <p role="alert" id="conflict"></p>
+          <p role="alert" id="warning"></p>
+        </section>
+      </div>
+      <div id="results"></div>
+    </main>
+    <footer>
+      Planning aid only. No alarms or regulatory assessment.<br />Rest
+      Calculator 1.0.0 · Last update 2026-12-17 <span id="offline"></span>
+    </footer>
+  </body>
+</html>

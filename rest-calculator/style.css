@@ -1,0 +1,405 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b0e11;
+  --card: #151a1f;
+  --edge: #303c46;
+  --text: #f4f6f8;
+  --sub: #abbac7;
+  --blue: #90c6ff;
+  --red: #ff9999;
+  --amber: #ffbf59;
+}
+.light {
+  color-scheme: light;
+  --bg: #edf2f6;
+  --card: white;
+  --edge: #c5d2dd;
+  --text: #132331;
+  --sub: #465967;
+  --blue: #005b9b;
+  --red: #ac1616;
+  --amber: #914e00;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: auto;
+  max-width: 1080px;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    16px -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+header,
+nav,
+.line,
+form,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+h1 {
+  margin: 0 auto 0 0;
+  font-size: clamp(18px, 5vw, 25px);
+}
+nav {
+  margin: 14px 0;
+}
+nav button {
+  flex: 1;
+  max-width: 135px;
+}
+#clock {
+  margin-left: auto;
+  color: var(--blue);
+}
+button,
+input,
+output,
+select {
+  font: inherit;
+  border-radius: 9px;
+  border: 1px solid var(--edge);
+  padding: 6px;
+  min-height: 44px;
+  text-align: center;
+}
+button {
+  cursor: pointer;
+  background: var(--card);
+  color: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 8px 12px;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.primary,
+[aria-pressed="true"] {
+  background: #9cd1ff;
+  color: #08243c;
+}
+.primary {
+  width: 100%;
+  font-size: 16px;
+}
+main {
+  display: grid;
+  grid-template-columns: 1fr 1.14fr;
+  gap: 14px;
+}
+section {
+  padding: 15px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  margin-bottom: 12px;
+}
+h2,
+caption {
+  margin: 0 0 12px;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sub);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+label,
+small,
+footer,
+th {
+  font-size: 13px;
+  color: var(--sub);
+}
+input,
+select,
+output {
+  display: block;
+  margin-top: 5px;
+  width: 100%;
+  font-size: 16px;
+  background: #dce3e9;
+  color: #15212b;
+  color-scheme: light;
+}
+output {
+  background: var(--bg);
+  color: var(--text);
+  padding-top: 11px;
+  font-weight: bold;
+}
+.line {
+  justify-content: space-between;
+  margin: 9px 0;
+  flex-wrap: wrap;
+}
+#final {
+  width: 73px;
+}
+.row {
+  border-bottom: 1px solid var(--edge);
+  padding: 8px 0;
+  flex-wrap: wrap;
+}
+.row label {
+  flex: 1;
+}
+.parts {
+  width: 100%;
+  display: flex;
+  gap: 8px;
+}
+.p0 {
+  --pilot: #8bc2ff;
+}
+.p1 {
+  --pilot: #61dbc8;
+}
+.p2 {
+  --pilot: #ebbe73;
+}
+.tag,
+.bar {
+  background: var(--pilot);
+  color: #10202b;
+  font-weight: bold;
+  border-radius: 6px;
+  text-align: center;
+  padding: 7px;
+  display: inline-block;
+  min-width: 36px;
+}
+.track {
+  display: flex;
+  position: relative;
+  margin: 20px 0 8px;
+}
+.bar {
+  min-width: 0;
+  padding: 12px 0;
+  overflow: hidden;
+  border-right: 1px solid var(--card);
+  border-radius: 3px;
+  font-size: 14px;
+}
+.track i {
+  position: absolute;
+  top: -7px;
+  bottom: -7px;
+  border: 2px solid var(--text);
+  box-shadow: 0 0 0 1px var(--bg);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: right;
+}
+td,
+th {
+  padding: 8px 3px;
+  border-bottom: 1px solid var(--edge);
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+.done {
+  opacity: 0.58;
+}
+.current {
+  background: var(--bg);
+  font-weight: bold;
+  box-shadow: inset 3px 0 var(--blue);
+}
+.current td:first-child:before {
+  content: "▸";
+}
+#hero {
+  text-align: center;
+  padding: 26px 12px;
+}
+#hero h2 {
+  color: var(--text);
+  font-size: 19px;
+  margin-bottom: 26px;
+}
+#hero.phase h2,
+#hero.phase b {
+  color: var(--amber);
+}
+#hero b {
+  display: block;
+  font-size: clamp(46px, 7vw, 76px);
+  color: var(--blue);
+  margin: 4px 0 24px;
+}
+#hero strong {
+  display: block;
+  font-size: 18px;
+  margin-top: 6px;
+}
+form {
+  align-items: end;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+form label {
+  flex: auto;
+}
+[role="alert"] {
+  color: var(--red);
+  font-weight: 600;
+}
+:empty[role="alert"] {
+  display: none;
+}
+footer {
+  text-align: center;
+  line-height: 1.7;
+  margin-top: 16px;
+}
+@media (max-width: 810px) {
+  main {
+    display: block;
+  }
+  body {
+    max-width: 660px;
+  }
+}
+@media (max-width: 500px) {
+  body {
+    padding: 10px;
+  }
+  section {
+    padding: 10px;
+  }
+  button {
+    padding: 6px;
+  }
+  td,
+  th {
+    padding: 7px 1px;
+    font-size: 13px;
+  }
+  th,
+  label,
+  small {
+    font-size: 12px;
+  }
+  header,
+  nav,
+  .row {
+    gap: 5px;
+  }
+  #clock {
+    font-size: 14px;
+  }
+  input {
+    padding: 3px;
+  }
+}
+#awake {
+  margin-bottom: 12px;
+  width: 100%;
+}
+form label:last-of-type {
+  flex: 1 0 75px;
+}
+form label:first-child {
+  flex: 1 0 145px;
+}
+@media (min-width: 760px) and (max-width: 810px) {
+  main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  body {
+    max-width: none;
+  }
+  section {
+    padding: 10px;
+  }
+  td,
+  th {
+    font-size: 14px;
+  }
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+input[type="date"] {
+  max-width: 100%;
+  min-width: 0;
+}
+@media (max-width: 500px) {
+  form {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+  }
+  form button {
+    grid-column: 1/-1;
+  }
+  .line small {
+    overflow-wrap: anywhere;
+  }
+  #hero {
+    padding: 16px 8px;
+  }
+  #hero h2 {
+    margin-bottom: 14px;
+  }
+  #hero b {
+    font-size: 14vw;
+    margin-bottom: 16px;
+  }
+  .track + .line small:nth-child(2) {
+    order: 3;
+    flex-basis: 100%;
+    text-align: center;
+  }
+  th,
+  td {
+    white-space: nowrap;
+  }
+  .tag {
+    min-width: 31px;
+    padding: 6px 4px;
+  }
+  sup {
+    font-size: 9px;
+  }
+}
+@media (max-height: 450px) and (orientation: landscape) {
+  body {
+    padding: 6px 12px;
+  }
+  nav {
+    margin: 6px 0;
+  }
+  #hero {
+    padding: 10px;
+  }
+  #hero h2,
+  #hero b {
+    margin: 0 0 6px;
+  }
+}
+@media (max-width: 500px) {
+  .bar {
+    font-size: 11px;
+  }
+}
