@@ -375,8 +375,15 @@ $("live").onclick = () => {
   live = true;
   render();
 };
+$("newTime").oninput = () => {
+  const value = clockInput($("newTime").value);
+  $("applyEta").disabled =
+    !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value) || value === time(active.eta);
+  $("conflict").textContent = "";
+};
 $("update").onsubmit = (e) => {
   e.preventDefault();
+  if ($("applyEta").disabled) return;
   try {
     const h = {
       eta: arrivalAfter(active.ato, $("newTime").value),
@@ -537,6 +544,8 @@ function render({ preserveScroll = false } = {}) {
   $("planning").textContent = base ? "Draft" : "Planning";
   $("draft").hidden = live;
   $("monitor").hidden = !live;
+  if (live) $("liveSchedule").append($("results"));
+  else $("monitor").after($("results"));
   $("live").disabled = !active;
   $("planning").setAttribute("aria-pressed", !live);
   $("live").setAttribute("aria-pressed", live);
@@ -545,17 +554,7 @@ function render({ preserveScroll = false } = {}) {
     $(id).disabled = d.active;
   }
   if (live) {
-    $("times").innerHTML = ["ato", "eta"]
-      .map(
-        (k) =>
-          '<div class="line"><small>' +
-          k.toUpperCase() +
-          "</small><strong>" +
-          time(active[k]) +
-          "</strong></div>",
-      )
-      .join("");
-
+    $("applyEta").disabled = true;
     $("newTime").value = time(active.eta);
     $("conflict").textContent = "";
   }

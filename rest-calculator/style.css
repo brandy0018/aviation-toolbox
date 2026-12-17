@@ -215,8 +215,44 @@ th:first-child {
   font-weight: bold;
   box-shadow: inset 3px 0 var(--blue);
 }
-.current td:first-child:before {
-  content: "▸";
+#arrivalPanel {
+  padding: 10px 14px;
+}
+#update,
+#update label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+  margin: 0;
+  white-space: nowrap;
+}
+#newTime {
+  margin: 0;
+  flex: 1;
+}
+#applyEta:enabled {
+  background: var(--blue);
+  color: var(--bg);
+}
+@media (min-width: 760px) {
+  #monitor:not([hidden]) {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: inherit;
+    grid-template-rows: auto 1fr;
+    column-gap: 14px;
+    align-items: start;
+  }
+  #hero {
+    grid-area: 1/1;
+  }
+  #arrivalPanel {
+    grid-area: 2/1;
+  }
+  #liveSchedule {
+    grid-area: 1/2/3/3;
+  }
 }
 #hero {
   text-align: center;
@@ -483,4 +519,7 @@ td .tag {
     flex-basis: 100%;
   }
 }
-#hero h2 { text-transform: none; overflow-wrap: anywhere; }
+#hero h2 {
+  text-transform: none;
+  overflow-wrap: anywhere;
+}

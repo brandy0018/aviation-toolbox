@@ -1,3 +1,7 @@
+# 1.2.1 · 2026-12-17
+
+Kompakte ETA-Zeile mit Freigabe bei geänderter Uhrzeit. Zeitplan direkt unter der Timeline, aktive Zeile ohne Pfeil.
+
 # 1.2.0 · 2026-12-17
 
 Optionale Pilotennamen in Planning, Timeline, Zeitplan und Live. Die Berechnung bleibt positionsbezogen.

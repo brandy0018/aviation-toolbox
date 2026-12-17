@@ -1,5 +1,5 @@
 const prefix = "aviation-toolbox-rest-calculator-";
-const cacheName = prefix + "1.2.0";
+const cacheName = prefix + "1.2.1";
 const assets = [
   "./",
   "./index.html",

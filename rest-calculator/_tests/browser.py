@@ -57,7 +57,12 @@ with sync_playwright() as pw:
     p.click('#activate')
     assert 'X1' in p.inner_text('#hero')
     p.screenshot(path='/tmp/live.png',full_page=True)
+    assert p.is_disabled('#applyEta')
+    for value in ['','221','2460','2230','22:30']:
+        p.fill('#newTime',value)
+        assert p.is_disabled('#applyEta')
     p.fill('#newTime','22:00')
+    assert p.is_enabled('#applyEta')
     p.click('#update button')
     p.close()
     p=open_page()
@@ -77,9 +82,9 @@ with sync_playwright() as pw:
     assert p.is_disabled('#activate')
     p.fill('#offset0','10')
     p.click('#live')
-    assert '10:00' in p.inner_text('#times')
+    assert p.inner_text('tbody tr:first-child td:nth-child(3)')=='10:00'
     p.reload()
-    assert '10:00' in p.inner_text('#times')
+    assert p.inner_text('tbody tr:first-child td:nth-child(3)')=='10:00'
     p.click('#edit')
     assert p.input_value('#ato')=='11:00'
     dialogs=[]
@@ -91,7 +96,7 @@ with sync_playwright() as pw:
     assert p.eval_on_selector('#hero .grid strong','el=>getComputedStyle(el).color')=='rgb(255, 191, 89)'
     assert p.eval_on_selector('tbody td:nth-child(4)','el=>getComputedStyle(el).color')=='rgb(255, 191, 89)'
     p.reload()
-    assert '11:00' in p.inner_text('#times')
+    assert p.inner_text('tbody tr:first-child td:nth-child(3)')=='11:00'
     assert p.input_value('#newTime')=='22:00'
     assert p.locator('tbody tr').first.locator('td').all_inner_texts()==['W1','02:50','11:00','13:40','13:50']
     assert p.locator('tbody tr').nth(1).locator('td').nth(2).inner_text()=='13:50'
@@ -112,7 +117,7 @@ with sync_playwright() as pw:
     assert p.inner_text('#hero .grid small:last-child strong')=='X'
     p.fill('#newTime','0930')
     p.click('#update button')
-    assert '09:30' in p.inner_text('#times')
+    assert p.input_value('#newTime')=='09:30' and p.is_disabled('#applyEta')
     assert p.locator('sup').count()==0
     p.clock.set_fixed_time('2026-12-18T23:00:00Z')
     p.reload()

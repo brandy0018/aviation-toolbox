@@ -61,7 +61,7 @@ try:
                     page.tap('#update button')
                     assert page.evaluate('window.scrollY')==before
                     assert page.inner_text('tbody tr:last-child td:last-child')=='23:00'
-                    assert '23:00' in page.inner_text('#times')
+                    assert page.input_value('#newTime')=='23:00' and page.is_disabled('#applyEta')
                     assert 'Maximilian 2' in page.inner_text('#hero')
                 for w,h in [(height,width),(width,height)]:
                     page.set_viewport_size(dict(width=w,height=h))
@@ -74,8 +74,13 @@ try:
                                 boxes.every(b=>b.height===44 && b.top===boxes[0].top)
                         })"""),w
                     else:
-                        assert page.locator('#hero + #liveTimeline .track').is_visible()
+                        assert page.locator('#hero + #liveSchedule #liveTimeline .track').is_visible()
                         assert page.locator('.track').count()==1
+                        timeline=page.locator('#liveTimeline section').bounding_box()
+                        schedule=page.locator('#results section').bounding_box()
+                        assert schedule['x']==timeline['x']
+                        assert abs(schedule['y']-timeline['y']-timeline['height']-12)<1
+                        assert page.eval_on_selector('tr.current td:first-child',"e=>getComputedStyle(e,'::before').content")=='none'
                         assert page.locator('#awake').count()==0
                     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(name,w)
                     assert page.evaluate("""[...document.querySelectorAll('input,select,button')].every(

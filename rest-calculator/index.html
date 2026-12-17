@@ -62,20 +62,18 @@
       </div>
       <div id="monitor" hidden>
         <section id="hero"></section>
-        <div id="liveTimeline"></div>
-        <section>
-          <h2>Flight Data · UTC</h2>
-          <div id="times"></div>
+        <div id="liveSchedule"><div id="liveTimeline"></div></div>
+        <section id="arrivalPanel">
           <form id="update">
             <label
-              >ETA<input
+              >ETA (UTC)<input
                 id="newTime"
                 type="text"
                 inputmode="numeric"
                 placeholder="HH:MM"
                 maxlength="5"
                 required /></label
-            ><button>Update ETA</button>
+            ><button id="applyEta" disabled>Update ETA</button>
           </form>
           <p role="alert" id="conflict"></p>
           <p role="alert" id="warning"></p>
@@ -105,7 +103,7 @@
       </form>
     </dialog>
     <footer>
-      Rest Calculator 1.2.0 · Last update 2026-12-17 <span id="offline"></span>
+      Rest Calculator 1.2.1 · Last update 2026-12-17 <span id="offline"></span>
     </footer>
   </body>
 </html>
