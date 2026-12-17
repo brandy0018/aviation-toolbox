@@ -37,12 +37,16 @@ let d = fresh(),
 function clockInput(value) {
   return value.replace(/^(\d{2})(\d{2})$/, "$1:$2");
 }
-function calculate() {
-  const start = utc(d.day, clockInput(d.ato));
-  let end = utc(d.day, clockInput(d.eta));
-  if (end < start) end += 1440;
+function arrivalAfter(start, value) {
+  const end = utc(date(start), clockInput(value));
   if (end === start) throw Error("Identical ATO and ETA are ambiguous.");
-  return [start, end];
+  return end < start ? end + 1440 : end;
+}
+function calculate() {
+  const now = Date.now() / 60000;
+  let start = utc(d.active ? d.day : date(now), clockInput(d.ato));
+  if (!d.active && start > now) start -= 1440;
+  return [start, arrivalAfter(start, d.eta)];
 }
 function initial() {
   return plan(...calculate(), d.counts, d.manual, d.offsets, d.final);
@@ -137,12 +141,10 @@ function field(label, id, value, type = "number", locked = false) {
 function configure() {
   let sums = [];
   $("flight").textContent = "—";
-  $("arrival").textContent = "";
   try {
     const [a, e] = calculate();
     sums = totals(e - a);
     $("flight").textContent = duration(e - a);
-    $("arrival").textContent = "ETA " + date(e);
   } catch {}
   $("crew").replaceChildren();
   pilots.forEach((name, p) => {
@@ -235,7 +237,7 @@ function refresh() {
   configure();
   evaluate();
 }
-for (const id of ["day", "ato", "eta", "final"]) {
+for (const id of ["ato", "eta", "final"]) {
   $(id).oninput = () => {
     if (id === "final") {
       d.final = number($(id));
@@ -258,7 +260,8 @@ for (const id of ["day", "ato", "eta", "final"]) {
   };
 }
 $("activate").onclick = () => {
-  active = draft;
+  active = initial();
+  d.day = date(active.ato);
   d.active = true;
   live = true;
   render();
@@ -275,7 +278,7 @@ $("update").onsubmit = (e) => {
   e.preventDefault();
   try {
     const h = {
-      eta: utc($("newDay").value, clockInput($("newTime").value)),
+      eta: arrivalAfter(active.ato, $("newTime").value),
       now: Date.now(),
     };
     active = adjust(active, h.eta, h.now);
@@ -317,12 +320,6 @@ function results(plan, now) {
     now >= ato && now < end
       ? '<i style="left:' + percent(now - ato) + '%"></i>'
       : "";
-  const stamp = (m) => {
-    const diff = Math.floor(m / 1440) - Math.floor(ato / 1440);
-    return (
-      time(m) + (diff ? "<sup>" + (diff > 0 ? "+" : "") + diff + "</sup>" : "")
-    );
-  };
   const body = rows
     .map(
       (r) =>
@@ -333,13 +330,13 @@ function results(plan, now) {
         '">' +
         r.id +
         "</span></td>" +
-        [duration(r.duration), stamp(r.start), stamp(r.wake), stamp(r.end)]
+        [duration(r.duration), time(r.start), time(r.wake), time(r.end)]
           .map((s) => "<td>" + s + "</td>")
           .join("") +
         "</tr>",
     )
     .join("");
-  $("results").innerHTML =
+  const timeline =
     '<section><h2>Rest Timeline</h2><div class="track">' +
     bar +
     marker +
@@ -349,7 +346,11 @@ function results(plan, now) {
     rows.map((r) => r.id).join(" · ") +
     "</small><small>" +
     time(end) +
-    " UTC</small></div></section><section><h2>Rest Schedule · UTC</h2>" +
+    " UTC</small></div></section>";
+  $("liveTimeline").innerHTML = live ? timeline : "";
+  $("results").innerHTML =
+    (live ? "" : timeline) +
+    "<section><h2>Rest Schedule · UTC</h2>" +
     table(body) +
     "</section>";
 }
@@ -405,12 +406,8 @@ function tick() {
   $("warning").textContent =
     last.end !== active.eta
       ? "No future rests. The fixed schedule ends at " +
-        date(last.end) +
-        " " +
         time(last.end) +
         ". Final wake-up follows ETA at " +
-        date(last.wake) +
-        " " +
         time(last.wake) +
         " UTC. Check timing conflict."
       : "";
@@ -418,15 +415,14 @@ function tick() {
 }
 function render() {
   window.scrollTo(0, 0);
-  if (!live && $("awake").getAttribute("aria-pressed") === "true")
-    $("awake").click();
+
   theme();
   $("draft").hidden = live;
   $("monitor").hidden = !live;
   $("live").disabled = !active;
   $("planning").setAttribute("aria-pressed", !live);
   $("live").setAttribute("aria-pressed", live);
-  for (const id of ["day", "ato", "eta", "final"]) {
+  for (const id of ["ato", "eta", "final"]) {
     $(id).value = d[id] ?? "";
     $(id).disabled = !!active;
   }
@@ -436,14 +432,12 @@ function render() {
         (k) =>
           '<div class="line"><small>' +
           k.toUpperCase() +
-          " · " +
-          date(active[k]) +
           "</small><strong>" +
           time(active[k]) +
           "</strong></div>",
       )
       .join("");
-    $("newDay").value = date(active.eta);
+
     $("newTime").value = time(active.eta);
     $("conflict").textContent = "";
   }
@@ -460,24 +454,4 @@ if ("serviceWorker" in navigator) {
     .then(() => navigator.serviceWorker.ready)
     .then(() => ($("offline").textContent = "· Offline ready"))
     .catch(() => ($("offline").textContent = "· Offline setup failed"));
-}
-if (navigator.wakeLock) {
-  const button = $("awake");
-  let lock;
-  button.hidden = false;
-  button.onclick = async () => {
-    try {
-      if (lock) return await lock.release();
-      lock = await navigator.wakeLock.request("screen");
-      button.setAttribute("aria-pressed", "true");
-      button.textContent = "Screen awake · Release";
-      lock.addEventListener("release", () => {
-        lock = null;
-        button.setAttribute("aria-pressed", "false");
-        button.textContent = "Keep screen awake";
-      });
-    } catch {
-      button.textContent = "Screen lock unavailable · Retry";
-    }
-  };
 }

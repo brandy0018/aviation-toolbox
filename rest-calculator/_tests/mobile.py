@@ -34,6 +34,7 @@ try:
             for name in ['planning','live']:
                 if name=='live':
                     page.tap('#activate')
+                    page.wait_for_selector('#hero b')
                     assert page.locator('#hero b').bounding_box()['y']<height
                     page.fill('#newTime','2300')
                     page.tap('#update button')
@@ -41,6 +42,17 @@ try:
                 for w,h in [(height,width),(width,height)]:
                     page.set_viewport_size(dict(width=w,height=h))
                     assert page.locator('tbody tr').count()==9
+                    if name=='planning':
+                        assert page.evaluate("""[...document.querySelectorAll('#crew .row')].every(row=>{
+                            const cells=[...row.querySelectorAll(':scope > .tag,:scope > label > :is(select,output,input)')]
+                            const boxes=cells.map(el=>el.getBoundingClientRect())
+                            return boxes.length===4 && boxes[0].width===44 &&
+                                boxes.every(b=>b.height===44 && b.top===boxes[0].top)
+                        })"""),w
+                    else:
+                        assert page.locator('#hero + #liveTimeline .track').is_visible()
+                        assert page.locator('.track').count()==1
+                        assert page.locator('#awake').count()==0
                     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(name,w)
                     assert page.evaluate("""[...document.querySelectorAll('input,select,button')].every(
                     el=>!el.offsetWidth || el.offsetHeight>=44)""")

@@ -312,15 +312,9 @@ footer {
     padding: 3px;
   }
 }
-#awake {
-  margin-bottom: 12px;
-  width: 100%;
-}
-form label:last-of-type {
-  flex: 1 0 75px;
-}
-form label:first-child {
-  flex: 1 0 145px;
+
+form label {
+  flex: 1;
 }
 @media (min-width: 760px) and (max-width: 810px) {
   main {
@@ -341,18 +335,7 @@ form label:first-child {
 html {
   -webkit-text-size-adjust: 100%;
 }
-input[type="date"] {
-  max-width: 100%;
-  min-width: 0;
-}
 @media (max-width: 500px) {
-  form {
-    display: grid;
-    grid-template-columns: 1.45fr 1fr;
-  }
-  form button {
-    grid-column: 1/-1;
-  }
   .line small {
     overflow-wrap: anywhere;
   }
@@ -379,9 +362,6 @@ input[type="date"] {
     min-width: 31px;
     padding: 6px 4px;
   }
-  sup {
-    font-size: 9px;
-  }
 }
 @media (max-height: 450px) and (orientation: landscape) {
   body {
@@ -402,4 +382,38 @@ input[type="date"] {
   .bar {
     font-size: 11px;
   }
+}
+
+#crew .row {
+  align-items: flex-end;
+}
+#crew .row > .tag,
+#crew select,
+#crew output,
+#crew input {
+  height: 44px;
+  margin-bottom: 0;
+  line-height: normal;
+}
+#crew .row > .tag,
+#crew output {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+#crew .row > .tag {
+  flex: 0 0 44px;
+}
+#crew select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0 16px 0 4px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 12px) center,
+    calc(100% - 7px) center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
 }

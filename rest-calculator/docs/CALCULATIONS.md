@@ -1,6 +1,6 @@
 # Bestätigte Regeln
 
-Zeitpunkte sind ganze Minuten seit Unix-Epoche in UTC. ETA vor ATO bedeutet bei der Planung Folgetag. Gleiche Uhrzeiten sind mehrdeutig und blockieren die Aktivierung. T = ETA − ATO ohne Abzug oder Übergabe. X = V = round((T − 60) / 3), W = T − 2X. W erhält dadurch 59 bis 61 Minuten zusätzlich.
+Zeitpunkte sind ganze Minuten seit Unix-Epoche in UTC. Bei Aktivierung gilt die zuletzt erreichte ATO-Uhrzeit. Der UTC-Tag bleibt danach gespeichert. ETA ist auch bei Updates die erste passende Uhrzeit nach ATO. Gleiche Uhrzeiten sind mehrdeutig und blockieren die Aktivierung. T = ETA − ATO ohne Abzug oder Übergabe. X = V = round((T − 60) / 3), W = T − 2X. W erhält dadurch 59 bis 61 Minuten zusätzlich.
 
 Je Pilot eine bis drei positive ganze Pausen. Jede weitere erhält zunächst 90 Minuten, die erste den Rest. Falls dieser nicht positiv ist, gleichmässig teilen. Technische Entscheidung bei unteilbarem Rest: erste Teilpausen erhalten je eine zusätzliche Minute. Weniger Minuten als Pausen sind unzulässig. Manuelle Eingaben verändern bei zwei Pausen die jeweils andere, bei drei Pausen die erste als Differenz zur Gesamtsumme.
 
