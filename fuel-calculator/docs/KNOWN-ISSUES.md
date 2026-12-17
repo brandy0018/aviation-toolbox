@@ -31,15 +31,15 @@ Bestehende Risiko-IDs niemals wiederverwenden oder nachträglich umdeuten. Neue 
 
 | ID | Ist | Verdacht oder Prüfbedarf |
 |---|---|---|
-| R11 | Aktivierung löscht alle anders benannten Caches desselben Origins. | Andere Pages-Projekte können Offline-Daten verlieren. |
+| R11 | Behoben in 1.36.0. Nur alte Caches mit eigenem Präfix löschen. | Alte Installationen separat stilllegen. |
 | R15 | Keine explizite Anzeige vollständiger Offline-Bereitschaft. | Nutzer können vor abgeschlossener Installation offline gehen. |
-| R16 | Navigation speichert Antworten ohne Prüfung von response.ok. | HTTP-Fehlerseite könnte die Offline-Kopie ersetzen. |
+| R16 | Behoben in 1.36.0. Navigation überschreibt die Offline-Kopie nicht mehr. | Nur die Installation befüllt den Cache. |
 | R18 | Rund 40 MB OCR-Ressourcen und dreifach vergrösserte Bildausschnitte. | Speicherbedarf bei grossen Screenshots auf mobilen Geräten prüfen. |
 | R19 | Keine eindeutig dokumentierte Paketversion der OCR-Bibliotheken im README oder Paketmanifest. | Austausch und Reproduktion der Bibliotheken erschwert. |
 | R20 | DOM, Darstellung und Berechnung sind in index.html gekoppelt. | Unbeabsichtigte Nebenwirkungen bei Umbauten. |
 | R22 | Manifest ohne Icons. | Installierbarkeit und Darstellung je Plattform prüfen. |
 | R24 | Gemeinsames cache.addAll für App und OCR je Cache-Version. | Einzelner fehlender Download kann Installation verhindern. Auch kleine Updates verarbeiten alle Ressourcen erneut. |
-| R25 | Sofortige Worker-Übernahme, unterschiedliche Ladestrategien und Hintergrundschreiben ohne durchgehendes waitUntil. | Gemischte Versionen oder unterbrochene Cache-Schreibvorgänge möglich. |
+| R25 | Sofortige Worker-Übernahme und unterschiedliche Ladestrategien. | Gemischte Versionen beim Wechsel möglich. |
 | R26 | Stabiler Speicherschlüssel ohne explizite Schemamigration. | Künftige Änderungen oder Browserbereinigung können gespeicherte Eingaben gefährden. |
 
 ## Entscheidungsstand · Q01–Q05 fachlich entschieden
